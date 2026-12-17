@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>原住民知識題庫</title>
+<style>
+:root{
+  --bg:#f6f1e7; --surface:#fffdf8; --surface2:#efe6d4; --text:#2b2118; --muted:#7a6a58;
+  --accent:#9a3b26; --accent2:#c96f2e; --gold:#d9a441; --green:#2e7d4f; --red:#b3261e;
+  --border:#e0d3ba; --shadow:0 2px 10px rgba(80,55,20,.12); --radius:14px;
+}
+body.night{
+  --bg:#171310; --surface:#221c17; --surface2:#2c241c; --text:#f0e6d6; --muted:#b3a48d;
+  --accent:#e08a5a; --accent2:#d9a441; --gold:#d9a441; --green:#5cb87f; --red:#e06c60;
+  --border:#3d3226; --shadow:0 2px 10px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+body.fs-s{font-size:.88rem} body.fs-m{font-size:1rem} body.fs-l{font-size:1.13rem} body.fs-xl{font-size:1.28rem}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#7c2d1e,#9a3b26 55%,#c96f2e);color:#fff8ec;padding:.9rem 1rem .7rem;box-shadow:var(--shadow)}
+body.night header{background:linear-gradient(135deg,#3a1d14,#5a2a1a 55%,#7c4a22)}
+.header-in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(1.25rem,5vw,1.9rem);letter-spacing:.06em;white-space:nowrap}
+.subtitle{opacity:.88;font-size:.85em;white-space:nowrap}
+.account{margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.account .who{font-weight:700;background:rgba(255,255,255,.16);padding:.25rem .7rem;border-radius:999px;white-space:nowrap}
+nav{background:var(--surface);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:20}
+.nav-in{max-width:960px;margin:0 auto;display:flex;gap:.35rem;overflow-x:auto;padding:.45rem .6rem;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.nav-in button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:.45rem .95rem;border-radius:999px;cursor:pointer;font-size:.95em;font-family:inherit}
+.nav-in button.active{background:var(--accent);border-color:var(--accent);color:#fff8ec;font-weight:700}
+main{max-width:960px;margin:0 auto;padding:1rem .8rem 3rem}
+section.panel{display:none} section.panel.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem 1.1rem;margin-bottom:1rem}
+button{font-family:inherit;cursor:pointer;white-space:nowrap}
+.btn{background:var(--accent);color:#fff8ec;border:none;border-radius:10px;padding:.55rem 1.15rem;font-size:1em;font-weight:700}
+.btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.btn.small{padding:.3rem .75rem;font-size:.9em;border-radius:8px}
+.btn.danger{background:var(--red);color:#fff}
+input,select,textarea{font-family:inherit;font-size:1em;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.5rem .7rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.muted{color:var(--muted);font-size:.9em}
+.stats{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.stat{flex:1 1 90px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);text-align:center;padding:.55rem .3rem}
+.stat b{display:block;font-size:1.45em;line-height:1.2}
+.stat span{color:var(--muted);font-size:.85em}
+.stat.good b{color:var(--green)} .stat.bad b{color:var(--red)} .stat.rate b{color:var(--accent2)}
+.qmeta{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.5rem}
+.tag{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:.1rem .65rem;font-size:.85em;color:var(--muted);white-space:nowrap}
+.qtext{font-size:1.12em;font-weight:700;margin:.3rem 0 1rem}
+.q-img-wrap{margin:.2rem 0 .8rem}
+.q-img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:1px solid var(--border)}
+.q-img-credit{color:var(--muted);font-size:.8em;margin-top:.3rem}
+.login-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.login-grid .full{grid-column:1/-1}
+.modal select{width:100%}
+.account-preview{background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:.55rem .8rem;margin:.7rem 0;font-weight:700;word-break:break-all}
+.account-preview span{color:var(--accent)}
+.admin-link{background:none;border:none;color:var(--muted);font-size:.85em;text-decoration:underline;padding:.2rem 0}
+.guest-note{margin-top:.5rem;color:var(--muted);font-size:.9em}
+.opts{display:grid;gap:.55rem}
+.opt{display:flex;gap:.65rem;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:.65rem .85rem;font-size:1em;color:var(--text);white-space:normal;line-height:1.5}
+.opt .letter{flex:0 0 auto;width:1.7em;height:1.7em;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700}
+.opt.selected{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--surface))}
+.opt.correct{border-color:var(--green);background:color-mix(in srgb,var(--green) 15%,var(--surface))}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 13%,var(--surface))}
+.opt:disabled{cursor:default;opacity:1}
+.opt .mark{margin-left:auto;font-weight:900;flex:0 0 auto}
+.opt.correct .mark{color:var(--green)} .opt.wrong .mark{color:var(--red)}
+.exp{margin-top:1rem;border-left:4px solid var(--gold);background:var(--surface2);border-radius:0 10px 10px 0;padding:.7rem .95rem}
+.exp .verdict{font-weight:900;font-size:1.05em}
+.verdict.ok{color:var(--green)} .verdict.no{color:var(--red)}
+.hint{color:var(--red);font-weight:700;min-height:1.4em}
+.fav-btn{background:none;border:none;font-size:1.5em;line-height:1;color:var(--muted);padding:.1rem .3rem}
+.fav-btn.on{color:var(--gold)}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:.4rem 0 1rem}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--gold));transition:width .3s}
+.palette{display:flex;flex-wrap:wrap;gap:.35rem;margin:.7rem 0}
+.palette button{width:2.3em;height:2.3em;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text)}
+.palette button.answered{background:var(--gold);color:#2b2118;font-weight:700}
+.palette button.current{outline:2px solid var(--accent);outline-offset:1px}
+.timer{font-size:1.3em;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent)}
+.score-big{font-size:2.6em;font-weight:900;color:var(--accent);line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:.93em}
+th,td{border-bottom:1px solid var(--border);padding:.45rem .5rem;text-align:left;white-space:nowrap}
+.table-wrap{overflow-x:auto}
+mark{background:var(--gold);color:#2b2118;border-radius:3px;padding:0 1px}
+#toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%) translateY(20px);background:#2b2118;color:#fff8ec;padding:.6rem 1.2rem;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(20,12,6,.55);z-index:50;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);padding:1.3rem;max-width:420px;width:100%;box-shadow:var(--shadow)}
+.modal h2{margin:.1rem 0 .8rem}
+.modal input{width:100%}
+.game-hud{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.game-hud .stat{flex:1 1 70px}
+#archeryCanvas{width:100%;height:auto;display:block;border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);touch-action:none;cursor:crosshair;background:#bfe3f2}
+.power-wrap{height:14px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin-top:.6rem}
+#powerBar{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .05s}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.seg button{border:none;background:var(--surface2);color:var(--text);padding:.45rem .9rem}
+.seg button.active{background:var(--accent);color:#fff8ec;font-weight:700}
+label.f{display:block;margin:.6rem 0 .25rem;font-weight:700}
+textarea{width:100%;min-height:4.5em}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:560px){
+  .subtitle{display:none}
+  main{padding:.8rem .55rem 2.5rem}
+  .card{padding:.85rem .8rem}
+  .form-grid{grid-template-columns:1fr}
+  h1{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div>
+      <h1>🏹 原住民知識題庫</h1>
+      <div class="subtitle">族群文化・祭儀・藥用植物・山林智慧</div>
+    </div>
+    <div class="account">
+      <span class="who" id="whoLabel">訪客練習中</span>
+      <button class="btn small ghost" id="loginBtn">登入</button>
+      <button class="btn small ghost" id="logoutBtn" style="display:none">登出</button>
+    </div>
+  </div>
+</header>
+<nav><div class="nav-in" id="mainNav">
+  <button data-tab="practice" class="active">自主練習</button>
+  <button data-tab="exam">隨機模擬考</button>
+  <button data-tab="wrong">錯題複習 <span id="wrongBadge"></span></button>
+  <button data-tab="search">即時詳解搜尋</button>
+  <button data-tab="game">射箭遊戲</button>
+  <button data-tab="settings">設定</button>
+  <button data-tab="admin" id="adminTabBtn" style="display:none">站長後台</button>
+</div></nav>
+
+<main>
+<!-- 自主練習 -->
+<section class="panel active" id="panel-practice">
+  <div class="stats">
+    <div class="stat"><b id="stTotal">0</b><span>已作答</span></div>
+    <div class="stat good"><b id="stCorrect">0</b><span>答對</span></div>
+    <div class="stat bad"><b id="stWrong">0</b><span>答錯</span></div>
+    <div class="stat rate"><b id="stRate">—</b><span>正確率</span></div>
+    <div class="stat"><b id="stFav">0</b><span>收藏</span></div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <label for="catSelect"><b>分類</b></label>
+      <select id="catSelect"></select>
+      <span class="spacer"></span>
+      <label for="jumpInput">跳至第</label>
+      <input id="jumpInput" type="number" min="1" style="width:5.2em" placeholder="題號">
+      <span id="jumpRange" class="muted"></span>
+      <button class="btn small ghost" id="jumpBtn">跳轉</button>
+    </div>
+    <div class="progress"><div id="practiceProgress" style="width:0%"></div></div>
+    <div id="practiceBody"><p class="muted">題庫載入中…</p></div>
+    <div class="hint" id="practiceHint"></div>
+    <div class="row" style="margin-top:.4rem">
+      <button class="btn ghost" id="prevBtn">← 上一題</button>
+      <button class="btn" id="submitBtn">送出答案</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="nextBtn">下一題 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 模擬考 -->
+<section class="panel" id="panel-exam">
+  <div class="card" id="examStart">
+    <h2 style="margin-top:0">隨機模擬考</h2>
+    <p>從全部題庫隨機抽 <b>20 題</b>，每題 5 分、滿分 100 分。計時由開始作答起算，交卷後逐題檢討。</p>
+    <p class="muted">訪客也可作答；登入後才會記錄錯題與成績。</p>
+    <button class="btn" id="examStartBtn">開始考試</button>
+    <div id="examHistory" style="margin-top:1rem"></div>
+  </div>
+  <div class="card" id="examRun" style="display:none">
+    <div class="row">
+      <b id="examPos"></b><span class="spacer"></span>
+      <span class="muted">已作答 <b id="examAnswered">0</b>/20</span>
+      <span class="timer" id="examTimer">00:00</span>
+    </div>
+    <div class="progress"><div id="examProgress" style="width:0%"></div></div>
+    <div id="examBody"></div>
+    <div class="palette" id="examPalette"></div>
+    <div class="row">
+      <button class="btn ghost" id="examPrevBtn">← 上一題</button>
+      <button class="btn ghost" id="examNextBtn">下一題 →</button>
+      <span class="spacer"></span>
+      <button class="btn danger" id="examSubmitBtn">交卷</button>
+    </div>
+  </div>
+  <div id="examResult" style="display:none"></div>
+</section>
+
+<!-- 錯題 -->
+<section class="panel" id="panel-wrong">
+  <div class="card">
+    <h2 style="margin-top:0">錯題複習</h2>
+    <p class="muted">在這裡重新作答，答對即可把題目從錯題本移除。</p>
+    <div id="wrongBody"></div>
+  </div>
+</section>
+
+<!-- 詳解搜尋 -->
+<section class="panel" id="panel-search">
+  <div class="card">
+    <h2 style="margin-top:0">即時詳解搜尋</h2>
+    <div class="row">
+      <input id="searchInput" type="search" placeholder="輸入關鍵字（題目、選項、解析、分類）" style="flex:1;min-width:180px">
+      <button class="btn" id="searchBtn">搜尋</button>
+    </div>
+    <p class="muted" id="searchInfo"></p>
+    <div id="searchBody"></div>
+    <div class="row" style="margin-top:.8rem">
+      <button class="btn ghost small" id="searchPrevBtn">← 上一頁</button>
+      <span id="searchPageInfo" class="muted"></span>
+      <button class="btn ghost small" id="searchNextBtn">下一頁 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 射箭遊戲 -->
+<section class="panel" id="panel-game">
+  <div class="game-hud">
+    <div class="stat"><b id="gameArrow">1/10</b><span>箭數</span></div>
+    <div class="stat rate"><b id="gameScore">0</b><span>總分</span></div>
+    <div class="stat"><b id="gameWind">—</b><span>風力</span></div>
+    <div class="stat good"><b id="gameLast">—</b><span>上一箭</span></div>
+  </div>
+  <canvas id="archeryCanvas" width="900" height="460"></canvas>
+  <div class="power-wrap"><div id="powerBar"></div></div>
+  <div class="row" style="margin-top:.7rem">
+    <span class="muted">按住畫面往左下拖曳拉弓蓄力，瞄準後放開射箭。拖得越遠力道越大，往下拖越多箭飛得越高；注意風向！</span>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="gameRestartBtn">重新開始</button>
+  </div>
+  <p id="gameMsg" style="font-weight:700"></p>
+</section>
+
+<!-- 設定 -->
+<section class="panel" id="panel-settings">
+  <div class="card">
+    <h2 style="margin-top:0">個人設定</h2>
+    <label class="f">字體大小</label>
+    <div class="seg" id="fontSeg">
+      <button data-fs="fs-s">小</button><button data-fs="fs-m">中</button>
+      <button data-fs="fs-l">大</button><button data-fs="fs-xl">特大</button>
+    </div>
+    <label class="f">夜覽模式</label>
+    <button class="btn ghost" id="nightBtn">🌙 切換夜覽模式</button>
+    <label class="f">帳號與同步</label>
+    <p class="muted" id="accountInfo"></p>
+    <div class="row">
+      <button class="btn ghost small" id="syncNowBtn">立即同步到伺服器</button>
+      <button class="btn ghost small" id="clearMineBtn">清除我的作答紀錄</button>
+    </div>
+  </div>
+</section>
+
+<!-- 站長後台 -->
+<section class="panel" id="panel-admin">
+  <div class="stats">
+    <div class="stat"><b id="admUsers">0</b><span>用戶數</span></div>
+    <div class="stat"><b id="admAnswered">0</b><span>總作答</span></div>
+    <div class="stat good"><b id="admCorrect">0</b><span>總答對</span></div>
+    <div class="stat rate"><b id="admRate">—</b><span>整體正確率</span></div>
+    <div class="stat"><b id="admQuestions">0</b><span>題目數</span></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2 style="margin:0">用戶清單</h2><span class="spacer"></span>
+    <button class="btn ghost small" id="admRefreshBtn">重新整理（含伺服器）</button></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>帳號</th><th>來源</th><th>作答</th><th>答對</th><th>正確率</th><th>收藏</th><th>最後更新</th></tr></thead>
+      <tbody id="admUserRows"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">題目管理</h2>
+    <div class="row">
+      <input id="admLoadId" type="number" placeholder="題目 ID" style="width:8em">
+      <button class="btn ghost small" id="admLoadBtn">載入編輯</button>
+      <button class="btn ghost small" id="admNewBtn">新增題目</button>
+      <span class="spacer"></span>
+      <button class="btn ghost small" id="admExportBtn">匯出題庫 JSON</button>
+    </div>
+    <div class="form-grid" style="margin-top:.6rem">
+      <div><label class="f">ID（新增自動編號）</label><input id="admQId" type="number" style="width:100%"></div>
+      <div><label class="f">分類 cat</label><input id="admQCat" style="width:100%"></div>
+      <div class="full"><label class="f">題目 q</label><textarea id="admQQ"></textarea></div>
+      <div><label class="f">選項 A</label><input id="admOpt0" style="width:100%"></div>
+      <div><label class="f">選項 B</label><input id="admOpt1" style="width:100%"></div>
+      <div><label class="f">選項 C</label><input id="admOpt2" style="width:100%"></div>
+      <div><label class="f">選項 D</label><input id="admOpt3" style="width:100%"></div>
+      <div><label class="f">正確答案 ans</label>
+        <select id="admQAns" style="width:100%"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
+      <div><label class="f">來源 src</label><input id="admQSrc" style="width:100%"></div>
+      <div class="full"><label class="f">解析 exp</label><textarea id="admQExp"></textarea></div>
+    </div>
+    <div class="row" style="margin-top:.8rem">
+      <button class="btn" id="admSaveBtn">儲存題目</button>
+      <button class="btn danger" id="admDeleteBtn">刪除此題</button>
+      <span class="muted">變更存於本機 override，立即套用到題庫。</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">紀錄清除</h2>
+    <div class="row">
+      <button class="btn danger small" id="admClearLocalBtn">清除本機所有用戶紀錄</button>
+      <button class="btn danger small" id="admClearServerBtn">清除伺服器所有紀錄</button>
+      <button class="btn ghost small" id="admClearOverrideBtn">還原題庫（清除題目 override）</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal-bg" id="loginModal">
+  <div class="modal">
+    <h2>登入／註冊</h2>
+    <p class="muted">選年級、班級，再輸入暱稱（中英文皆可），系統會自動組成帳號，不用自己打 @ 和 $。第一次使用即自動註冊。沒登入也可訪客作答，但錯題與收藏要登入後才會記錄。</p>
+    <div class="login-grid">
+      <div><label class="f" for="gradeSelect">年級</label><select id="gradeSelect"></select></div>
+      <div><label class="f" for="classSelect">班級</label><select id="classSelect"></select></div>
+      <div class="full"><label class="f" for="nicknameInput">暱稱</label>
+      <input id="nicknameInput" placeholder="例：小明 或 Amy" autocomplete="off" maxlength="20"></div>
+    </div>
+    <div class="account-preview">你的帳號：<span id="accountPreview">@年級$班暱稱</span></div>
+    <div class="hint" id="loginHint"></div>
+    <div class="row">
+      <button class="btn" id="loginConfirmBtn">登入／註冊</button>
+      <button class="btn ghost" id="loginCancelBtn">取消（訪客練習）</button>
+    </div>
+    <div style="margin-top:.8rem;text-align:right">
+      <button class="admin-link" id="adminEntryLink" type="button">站長入口</button>
+    </div>
+    <div id="adminEntryBox" style="display:none;margin-top:.4rem">
+      <label class="f" for="adminCodeInput">站長代碼</label>
+      <div class="row">
+        <input id="adminCodeInput" placeholder="輸入站長代碼" autocomplete="off" style="flex:1;min-width:140px">
+        <button class="btn ghost" id="adminLoginBtn" type="button">站長登入</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LETTERS=['A','B','C','D'];
+const ADMIN='@xel@';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
+function lsGet(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* ---------- 設定 ---------- */
+let settings=lsGet('iq_settings',{fs:'fs-m',night:false});
+function applySettings(){
+  document.body.classList.remove('fs-s','fs-m','fs-l','fs-xl');
+  document.body.classList.add(settings.fs);
+  document.body.classList.toggle('night',!!settings.night);
+  document.querySelectorAll('#fontSeg button').forEach(b=>b.classList.toggle('active',b.dataset.fs===settings.fs));
+  $('nightBtn').textContent=settings.night?'☀️ 切換日間模式':'🌙 切換夜覽模式';
+}
+document.querySelectorAll('#fontSeg button').forEach(b=>b.onclick=()=>{settings.fs=b.dataset.fs;lsSet('iq_settings',settings);applySettings();});
+$('nightBtn').onclick=()=>{settings.night=!settings.night;lsSet('iq_settings',settings);applySettings();};
+
+/* ---------- 題庫與 override ---------- */
+let baseQuestions=[], questions=[];
+function getOverride(){return lsGet('iq_override',{added:[],edited:{},deleted:[]});}
+function applyOverride(){
+  const ov=getOverride(), del=new Set(ov.deleted);
+  questions=baseQuestions.filter(q=>!del.has(q.id)).map(q=>ov.edited[q.id]?Object.assign({},q,ov.edited[q.id]):q);
+  ov.added.forEach(q=>{if(!del.has(q.id)&&!questions.some(x=>x.id===q.id))questions.push(q);});
+  questions.sort((a,b)=>a.id-b.id);
+}
+async function loadQuestions(){
+  const res=await fetch('questions.json');
+  if(!res.ok)throw new Error('questions.json 載入失敗 '+res.status);
+  baseQuestions=await res.json();
+  applyOverride();
+}
+
+/* ---------- 帳號與紀錄 ---------- */
+let currentUser=localStorage.getItem('iq_user')||'';
+function emptyRecord(){return {answers:{},favorites:[],examHistory:[],updatedAt:0};}
+let record=emptyRecord();
+let guestDone={}; // 訪客本次作答顯示用，不保存、不進錯題/收藏
+let syncTimer=null, lastSyncMsg='尚未同步';
+function recordKey(u){return 'iq_rec_'+u;}
+function loadLocalRecord(){
+  record=currentUser?Object.assign(emptyRecord(),lsGet(recordKey(currentUser),emptyRecord())):emptyRecord();
+}
+function saveRecord(sync=true){
+  record.updatedAt=Date.now();
+  if(currentUser){
+    lsSet(recordKey(currentUser),record);
+    const users=lsGet('iq_users',[]); if(!users.includes(currentUser)){users.push(currentUser);lsSet('iq_users',users);}
+    if(sync){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncToServer(),800);}
+  }
+  updateAccountInfo();
+}
+async function syncToServer(){
+  if(!currentUser)return;
+  try{
+    const res=await fetch('/api/record',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user:currentUser,record})});
+    const data=await res.json().catch(()=>({}));
+    lastSyncMsg=data.stored?('已同步到伺服器 '+new Date().toLocaleTimeString()):'伺服器未設定 KV，紀錄僅存本機';
+  }catch(e){lastSyncMsg='同步失敗（離線或伺服器未啟用），紀錄已存本機';}
+  updateAccountInfo();
+}
+function mergeRecord(server){
+  if(!server)return;
+  Object.entries(server.answers||{}).forEach(([qid,a])=>{
+    const local=record.answers[qid];
+    if(!local||(a.ts||0)>(local.ts||0))record.answers[qid]=a;
+  });
+  record.favorites=Array.from(new Set([...(record.favorites||[]),...(server.favorites||[])]));
+  const seen=new Set((record.examHistory||[]).map(h=>h.ts));
+  (server.examHistory||[]).forEach(h=>{if(!seen.has(h.ts))record.examHistory.push(h);});
+  record.examHistory.sort((a,b)=>b.ts-a.ts);
+}
+async function pullFromServer(){
+  if(!currentUser)return;
+  try{
+    const res=await fetch('/api/record?user='+encodeURIComponent(currentUser));
+    const data=await res.json().catch(()=>({}));
+    if(data.record){mergeRecord(data.record);saveRecord(false);refreshAll();}
+    lastSyncMsg=data.stored?'已與伺服器紀錄合併':'伺服器未設定 KV，紀錄僅存本機';
+  }catch(e){lastSyncMsg='無法連線伺服器，紀錄存於本機';}
+  updateAccountInfo();
+}
+function isAdmin(){return currentUser===ADMIN;}
+function validAccount(s){
+  if(s===ADMIN)return true;
+  return /^@(1[0-2]|[1-9])\$([1-9]|[12]\d|30)[一-鿿A-Za-z][一-鿿A-Za-z0-9_-]*$/.test(s);
+}
+function updateAccountUI(){
+  $('whoLabel').textContent=currentUser?(isAdmin()?'站長 '+currentUser:currentUser):'訪客練習中';
+  $('loginBtn').style.display=currentUser?'none':'';
+  $('logoutBtn').style.display=currentUser?'':'none';
+  $('adminTabBtn').style.display=isAdmin()?'':'none';
+  if(!isAdmin()&&$('panel-admin').classList.contains('active'))switchTab('practice');
+  updateAccountInfo();
+}
+function updateAccountInfo(){
+  const el=$('accountInfo'); if(!el)return;
+  el.textContent=currentUser?('目前帳號：'+currentUser+'。錯題、收藏與進度存於本機並同步伺服器。'+lastSyncMsg)
+    :'目前為訪客練習，可作答但錯題與收藏不會保存。登入後錯題、收藏與進度會存於本機並同步伺服器。';
+}
+function fillLoginSelects(){
+  $('gradeSelect').innerHTML='<option value="">請選年級</option>'+
+    Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' 年級</option>').join('');
+  $('classSelect').innerHTML='<option value="">請選班</option>'+
+    Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' 班</option>').join('');
+}
+function composedAccount(){
+  const g=$('gradeSelect').value, c=$('classSelect').value, nick=$('nicknameInput').value.trim();
+  return (g&&c&&nick)?'@'+g+'$'+c+nick:'';
+}
+function updateAccountPreview(){
+  const g=$('gradeSelect').value||'年級', c=$('classSelect').value||'班';
+  const nick=$('nicknameInput').value.trim()||'暱稱';
+  $('accountPreview').textContent='@'+g+'$'+c+nick;
+}
+fillLoginSelects(); updateAccountPreview();
+['gradeSelect','classSelect'].forEach(id=>$(id).addEventListener('change',updateAccountPreview));
+$('nicknameInput').addEventListener('input',updateAccountPreview);
+$('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginConfirmBtn').click();});
+function openLogin(){
+  $('loginModal').classList.add('show'); $('loginHint').textContent='';
+  $('adminEntryBox').style.display='none'; $('adminCodeInput').value='';
+  updateAccountPreview();
+  setTimeout(()=>$('gradeSelect').focus(),50);
+}
+$('loginBtn').onclick=openLogin;
+$('loginCancelBtn').onclick=()=>$('loginModal').classList.remove('show');
+$('loginModal').addEventListener('click',e=>{if(e.target===$('loginModal'))$('loginModal').classList.remove('show');});
+async function doLogin(v){
+  currentUser=v; localStorage.setItem('iq_user',v);
+  $('loginModal').classList.remove('show');
+  loadLocalRecord(); pendingSel={}; guestDone={}; practiceIdx=0;
+  updateAccountUI(); refreshAll();
+  toast(isAdmin()?'歡迎站長，進入後台':'歡迎，'+v);
+  if(isAdmin())switchTab('admin');
+  await pullFromServer(); syncToServer();
+}
+$('loginConfirmBtn').onclick=()=>{
+  const nick=$('nicknameInput').value.trim();
+  if(!$('gradeSelect').value){$('loginHint').textContent='請先選擇年級。';return;}
+  if(!$('classSelect').value){$('loginHint').textContent='請先選擇班級。';return;}
+  if(!nick){$('loginHint').textContent='請輸入暱稱（中英文皆可）。';return;}
+  if(!/^[一-鿿A-Za-z][一-鿿A-Za-z0-9_-]*$/.test(nick)){
+    $('loginHint').textContent='暱稱請用中英文開頭，不要包含 @、$ 或空格。';return;
+  }
+  const v=composedAccount();
+  if(!validAccount(v)){$('loginHint').textContent='帳號組成有誤，請檢查年級、班級與暱稱。';return;}
+  doLogin(v);
+};
+$('adminEntryLink').onclick=()=>{
+  const box=$('adminEntryBox');
+  box.style.display=box.style.display==='none'?'':'none';
+  if(box.style.display!=='none')setTimeout(()=>$('adminCodeInput').focus(),50);
+};
+$('adminCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginBtn').click();});
+$('adminLoginBtn').onclick=()=>{
+  if($('adminCodeInput').value.trim()!==ADMIN){$('loginHint').textContent='站長代碼不正確。';return;}
+  doLogin(ADMIN);
+};
+$('logoutBtn').onclick=()=>{
+  currentUser=''; localStorage.removeItem('iq_user');
+  record=emptyRecord(); pendingSel={}; guestDone={}; practiceIdx=0;
+  updateAccountUI(); refreshAll(); toast('已登出，改為訪客練習');
+};
+$('syncNowBtn').onclick=()=>{if(!currentUser){toast('請先登入再同步');return;}syncToServer().then(()=>toast(lastSyncMsg));};
+$('clearMineBtn').onclick=()=>{
+  if(!currentUser){toast('訪客沒有保存的紀錄，登入後才會記錄錯題與收藏');return;}
+  if(!confirm('確定清除目前帳號的作答、錯題與收藏紀錄？'))return;
+  record=emptyRecord(); pendingSel={}; saveRecord(); refreshAll(); toast('紀錄已清除');
+};
+
+/* ---------- 分頁切換（狀態保留） ---------- */
+function switchTab(name){
+  document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('section.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));
+  if(name==='wrong')renderWrong();
+  if(name==='admin'&&isAdmin())renderAdmin();
+  if(name==='game')initGame();
+}
+document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+/* ---------- 統計 ---------- */
+function computeStats(rec){
+  const ans=Object.values(rec.answers||{});
+  const correct=ans.filter(a=>a.correct).length;
+  return {total:ans.length,correct,wrong:ans.length-correct,
+    rate:ans.length?Math.round(correct/ans.length*100):null,fav:(rec.favorites||[]).length};
+}
+function renderStats(){
+  const s=computeStats(record);
+  $('stTotal').textContent=s.total; $('stCorrect').textContent=s.correct;
+  $('stWrong').textContent=s.wrong; $('stRate').textContent=s.rate===null?'—':s.rate+'%';
+  $('stFav').textContent=s.fav;
+  $('wrongBadge').textContent=s.wrong?'('+s.wrong+')':'';
+}
+
+/* ---------- 自主練習 ---------- */
+let practiceCat='全部', practiceIdx=0, pendingSel={};
+const PLANT_CAT='原住民植物認識';
+function filteredQuestions(){
+  if(practiceCat==='全部')return questions;
+  if(practiceCat===PLANT_CAT)return questions.filter(q=>q.cat.startsWith(PLANT_CAT));
+  return questions.filter(q=>q.cat===practiceCat);
+}
+function renderCats(){
+  const counts={}; questions.forEach(q=>counts[q.cat]=(counts[q.cat]||0)+1);
+  const sel=$('catSelect');
+  const plantCount=questions.filter(q=>q.cat.startsWith(PLANT_CAT)).length;
+  sel.innerHTML='<option value="全部">全部（'+questions.length+' 題）</option>'+
+    (plantCount?'<option value="'+PLANT_CAT+'">'+PLANT_CAT+'（'+plantCount+' 題，含居家/田園/山林/海洋）</option>':'')+
+    Object.keys(counts).sort().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'（'+counts[c]+' 題）</option>').join('');
+  sel.value=[...sel.options].some(o=>o.value===practiceCat)?practiceCat:'全部';
+  practiceCat=sel.value;
+}
+$('catSelect').onchange=e=>{practiceCat=e.target.value;practiceIdx=0;$('practiceHint').textContent='';renderPractice();};
+function qImgHTML(q){
+  if(!q.img)return '';
+  return '<div class="q-img-wrap"><img class="q-img" src="'+esc(q.img)+'" alt="'+esc(q.imgCredit||'題目圖片')+'" loading="lazy">'+
+    (q.imgCredit?'<div class="q-img-credit">'+esc(q.imgCredit)+'</div>':'')+'</div>';
+}
+function optHTML(q,i,state){
+  // state: {sel, locked}
+  let cls='opt', mark='';
+  if(state.locked){
+    if(i===q.ans){cls+=' correct';mark='<span class="mark">✓</span>';}
+    else if(i===state.sel){cls+=' wrong';mark='<span class="mark">✗</span>';}
+  }else if(i===state.sel)cls+=' selected';
+  return '<button class="'+cls+'" data-opt="'+i+'" '+(state.locked?'disabled':'')+'>'+
+    '<span class="letter">'+LETTERS[i]+'</span><span>'+esc(q.opts[i])+'</span>'+mark+'</button>';
+}
+function renderPractice(){
+  renderStats();
+  const list=filteredQuestions(), body=$('practiceBody');
+  $('jumpRange').textContent=list.length?('（共 '+list.length+' 題）'):'';
+  if(!list.length){body.innerHTML='<p class="muted">此分類目前沒有題目。</p>';$('submitBtn').disabled=true;return;}
+  practiceIdx=Math.max(0,Math.min(practiceIdx,list.length-1));
+  const q=list[practiceIdx], done=record.answers[q.id]||(!currentUser?guestDone[q.id]:null);
+  const sel=done?done.sel:(q.id in pendingSel?pendingSel[q.id]:null);
+  const fav=record.favorites.includes(q.id);
+  $('practiceProgress').style.width=((practiceIdx+1)/list.length*100)+'%';
+  let html='<div class="qmeta"><span class="tag">第 '+(practiceIdx+1)+' / '+list.length+' 題</span>'+
+    '<span class="tag">ID '+q.id+'</span><span class="tag">'+esc(q.cat)+'</span>'+
+    (q.src?'<span class="tag">'+esc(q.src)+'</span>':'')+
+    '<span class="spacer"></span>'+
+    '<button class="fav-btn'+(fav?' on':'')+'" id="favBtn" title="收藏">'+(fav?'★':'☆')+'</button></div>'+
+    qImgHTML(q)+'<div class="qtext">'+esc(q.q)+'</div><div class="opts" id="practiceOpts">'+
+    q.opts.map((_,i)=>optHTML(q,i,{sel,locked:!!done})).join('')+'</div>';
+  if(done){
+    html+='<div class="exp"><span class="verdict '+(done.correct?'ok':'no')+'">'+
+      (done.correct?'✓ 答對了！':'✗ 答錯了，正確答案是 '+LETTERS[q.ans]+'．'+esc(q.opts[q.ans]))+'</span>'+
+      (q.exp?'<div style="margin-top:.4rem"><b>解析：</b>'+esc(q.exp)+'</div>':'')+
+      (!currentUser?'<div class="guest-note">訪客作答不會記錄錯題與收藏，登入後才會記錄。</div>':'')+'</div>';
+  }
+  body.innerHTML=html;
+  $('submitBtn').style.display=done?'none':'';
+  $('submitBtn').disabled=false;
+  $('prevBtn').disabled=practiceIdx===0;
+  $('nextBtn').disabled=practiceIdx===list.length-1;
+  body.querySelectorAll('#practiceOpts .opt').forEach(btn=>{
+    btn.onclick=()=>{pendingSel[q.id]=Number(btn.dataset.opt);$('practiceHint').textContent='';renderPractice();};
+  });
+  $('favBtn').onclick=()=>{
+    if(!currentUser){toast('訪客收藏不會保存，請先登入後再收藏');openLogin();return;}
+    const i=record.favorites.indexOf(q.id);
+    if(i>=0){record.favorites.splice(i,1);toast('已取消收藏');}
+    else{record.favorites.push(q.id);toast('已加入收藏 ★');}
+    saveRecord(); renderPractice();
+  };
+}
+$('submitBtn').onclick=()=>{
+  const list=filteredQuestions(), q=list[practiceIdx]; if(!q)return;
+  if(!(q.id in pendingSel)){$('practiceHint').textContent='⚠️ 請先選擇一個答案再送出。';return;}
+  const sel=pendingSel[q.id];
+  delete pendingSel[q.id];
+  $('practiceHint').textContent='';
+  if(currentUser){
+    record.answers[q.id]={sel,correct:sel===q.ans,ts:Date.now()};
+    saveRecord();
+  }else{
+    guestDone[q.id]={sel,correct:sel===q.ans}; // 僅本次顯示，不保存
+  }
+  renderPractice();
+};
+$('prevBtn').onclick=()=>{if(practiceIdx>0){practiceIdx--;renderPractice();}};
+$('nextBtn').onclick=()=>{const n=filteredQuestions().length;if(practiceIdx<n-1){practiceIdx++;renderPractice();}};
+function doJump(){
+  const list=filteredQuestions(), v=parseInt($('jumpInput').value,10);
+  if(isNaN(v)||v<1||v>list.length){
+    $('practiceHint').textContent='⚠️ 題號超出範圍，請輸入 1 ～ '+list.length+' 之間的題號。';return;
+  }
+  practiceIdx=v-1; $('practiceHint').textContent=''; renderPractice();
+}
+$('jumpBtn').onclick=doJump;
+$('jumpInput').addEventListener('keydown',e=>{if(e.key==='Enter')doJump();});
+document.addEventListener('keydown',e=>{
+  if(!$('panel-practice').classList.contains('active'))return;
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowLeft')$('prevBtn').click();
+  if(e.key==='ArrowRight')$('nextBtn').click();
+});
+
+/* ---------- 隨機模擬考 ---------- */
+let exam=null;
+function fmtTime(sec){return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+function renderExamHistory(){
+  const h=record.examHistory||[];
+  $('examHistory').innerHTML=h.length?'<h3>歷次成績</h3><div class="table-wrap"><table><thead><tr><th>時間</th><th>分數</th><th>答對</th><th>用時</th></tr></thead><tbody>'+
+    h.slice(0,10).map(x=>'<tr><td>'+new Date(x.ts).toLocaleString()+'</td><td><b>'+x.score+'</b></td><td>'+x.correct+'/20</td><td>'+fmtTime(x.seconds||0)+'</td></tr>').join('')+
+    '</tbody></table></div>':'<p class="muted">尚無考試紀錄。</p>';
+}
+$('examStartBtn').onclick=()=>{
+  if(questions.length<20){toast('題庫不足 20 題，無法考試');return;}
+  const pool=[...questions];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  exam={qs:pool.slice(0,20),idx:0,ans:{},startAt:Date.now(),timer:null,submitted:false};
+  $('examStart').style.display='none'; $('examResult').style.display='none'; $('examRun').style.display='';
+  clearInterval(exam.timer);
+  exam.timer=setInterval(()=>{$('examTimer').textContent=fmtTime(Math.floor((Date.now()-exam.startAt)/1000));},500);
+  $('examTimer').textContent='00:00';
+  renderExam();
+};
+function renderExam(){
+  if(!exam)return;
+  const q=exam.qs[exam.idx], answered=Object.keys(exam.ans).length;
+  $('examPos').textContent='第 '+(exam.idx+1)+' / 20 題';
+  $('examAnswered').textContent=answered;
+  $('examProgress').style.width=(answered/20*100)+'%';
+  $('examBody').innerHTML='<div class="qmeta"><span class="tag">'+esc(q.cat)+'</span><span class="tag">ID '+q.id+'</span></div>'+
+    qImgHTML(q)+'<div class="qtext">'+esc(q.q)+'</div><div class="opts">'+
+    q.opts.map((_,i)=>optHTML(q,i,{sel:(q.id in exam.ans?exam.ans[q.id]:null),locked:false})).join('')+'</div>';
+  $('examBody').querySelectorAll('.opt').forEach(btn=>{
+    btn.onclick=()=>{exam.ans[q.id]=Number(btn.dataset.opt);renderExam();};
+  });
+  $('examPalette').innerHTML=exam.qs.map((qq,i)=>
+    '<button data-i="'+i+'" class="'+(qq.id in exam.ans?'answered':'')+(i===exam.idx?' current':'')+'">'+(i+1)+'</button>').join('');
+  $('examPalette').querySelectorAll('button').forEach(b=>b.onclick=()=>{exam.idx=Number(b.dataset.i);renderExam();});
+  $('examPrevBtn').disabled=exam.idx===0;
+  $('examNextBtn').disabled=exam.idx===19;
+}
+$('examPrevBtn').onclick=()=>{if(exam&&exam.idx>0){exam.idx--;renderExam();}};
+$('examNextBtn').onclick=()=>{if(exam&&exam.idx<19){exam.idx++;renderExam();}};
+$('examSubmitBtn').onclick=()=>{
+  if(!exam||exam.submitted)return;
+  const unanswered=20-Object.keys(exam.ans).length;
+  if(!confirm(unanswered>0?('還有 '+unanswered+' 題未作答，確定要交卷嗎？'):'20 題已全部作答，確定交卷嗎？'))return;
+  exam.submitted=true; clearInterval(exam.timer);
+  const seconds=Math.floor((Date.now()-exam.startAt)/1000);
+  let correct=0;
+  exam.qs.forEach(q=>{
+    const sel=q.id in exam.ans?exam.ans[q.id]:null, ok=sel===q.ans;
+    if(ok)correct++;
+    if(sel!==null&&currentUser)record.answers[q.id]={sel,correct:ok,ts:Date.now()};
+  });
+  const score=correct*5;
+  if(currentUser){
+    record.examHistory.unshift({ts:Date.now(),score,correct,seconds});
+    record.examHistory=record.examHistory.slice(0,50);
+    saveRecord();
+  }
+  $('examRun').style.display='none';
+  const grade=score>=90?'🏆 非常優秀！':score>=70?'👍 表現不錯':score>=60?'💪 及格了，繼續加油':'📚 多練習錯題，下次會更好';
+  $('examResult').innerHTML='<div class="card" style="text-align:center"><div class="muted">模擬考成績</div>'+
+    '<div class="score-big">'+score+' 分</div><div>'+grade+'</div>'+
+    '<p class="muted">答對 '+correct+' / 20 題・未作答 '+unanswered+' 題・用時 '+fmtTime(seconds)+'</p>'+
+    (!currentUser?'<p class="guest-note">訪客成績與錯題不會保存，登入後才會記錄。</p>':'')+
+    '<div class="row" style="justify-content:center"><button class="btn" id="examAgainBtn">再考一次</button>'+
+    '<button class="btn ghost" id="examToWrongBtn">去錯題複習</button></div></div>'+
+    '<div class="card"><h2 style="margin-top:0">逐題檢討</h2>'+
+    exam.qs.map((q,i)=>{
+      const sel=q.id in exam.ans?exam.ans[q.id]:null, ok=sel===q.ans;
+      return '<div style="border-bottom:1px solid var(--border);padding:.9rem 0">'+
+        '<div class="qmeta"><span class="tag">第 '+(i+1)+' 題</span><span class="tag">'+esc(q.cat)+'</span>'+
+        '<span class="verdict '+(ok?'ok':'no')+'">'+(sel===null?'未作答':ok?'✓ 答對':'✗ 答錯')+'</span></div>'+
+        qImgHTML(q)+'<div class="qtext" style="font-size:1.02em">'+esc(q.q)+'</div><div class="opts">'+
+        q.opts.map((_,j)=>optHTML(q,j,{sel,locked:true})).join('')+'</div>'+
+        (q.exp?'<div class="exp"><b>解析：</b>'+esc(q.exp)+'</div>':'')+'</div>';
+    }).join('')+'</div>';
+  $('examResult').style.display='';
+  $('examAgainBtn').onclick=()=>{$('examResult').style.display='none';$('examStart').style.display='';renderExamHistory();};
+  $('examToWrongBtn').onclick=()=>switchTab('wrong');
+  renderStats(); renderPractice(); renderExamHistory();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+/* ---------- 錯題複習 ---------- */
+let wrongAttempt={};
+function wrongQuestions(){
+  return questions.filter(q=>record.answers[q.id]&&!record.answers[q.id].correct);
+}
+function renderWrong(){
+  renderStats();
+  const body=$('wrongBody');
+  if(!currentUser){
+    body.innerHTML='<p>訪客作答不會記錄錯題。登入後，答錯的題目會自動收進錯題本，方便複習。</p>'+
+      '<button class="btn" id="wrongLoginBtn">登入／註冊</button>';
+    $('wrongLoginBtn').onclick=openLogin;
+    return;
+  }
+  const list=wrongQuestions();
+  if(!list.length){body.innerHTML='<p>🎉 目前沒有錯題，太棒了！</p>';return;}
+  body.innerHTML='<p class="muted">共 '+list.length+' 題錯題</p>'+list.map(q=>{
+    const att=wrongAttempt[q.id];
+    return '<div class="card" style="box-shadow:none" data-wrong="'+q.id+'">'+
+      '<div class="qmeta"><span class="tag">ID '+q.id+'</span><span class="tag">'+esc(q.cat)+'</span>'+
+      '<span class="muted">上次答：'+LETTERS[record.answers[q.id].sel]+'</span></div>'+
+      qImgHTML(q)+'<div class="qtext" style="font-size:1.02em">'+esc(q.q)+'</div><div class="opts">'+
+      q.opts.map((_,i)=>optHTML(q,i,{sel:att!=null?att:null,locked:false})).join('')+'</div>'+
+      '<div class="hint" data-wrong-hint>'+(att!=null&&att!==q.ans?'✗ 還是不對，再想想看，或看解析。':'')+'</div>'+
+      '<button class="btn ghost small" data-show-exp>顯示正確答案與解析</button>'+
+      '<div data-exp style="display:none" class="exp"><b>正確答案：'+LETTERS[q.ans]+'．'+esc(q.opts[q.ans])+'</b>'+
+      (q.exp?'<div style="margin-top:.35rem">'+esc(q.exp)+'</div>':'')+'</div></div>';
+  }).join('');
+  body.querySelectorAll('[data-wrong]').forEach(card=>{
+    const qid=Number(card.dataset.wrong), q=questions.find(x=>x.id===qid);
+    card.querySelectorAll('.opt').forEach(btn=>{
+      btn.onclick=()=>{
+        const sel=Number(btn.dataset.opt);
+        if(sel===q.ans){
+          record.answers[qid]={sel,correct:true,ts:Date.now()};
+          delete wrongAttempt[qid]; saveRecord();
+          toast('✓ 答對了，已從錯題本移除');
+          renderWrong(); renderPractice();
+        }else{wrongAttempt[qid]=sel;renderWrong();}
+      };
+    });
+    card.querySelector('[data-show-exp]').onclick=e=>{
+      const exp=card.querySelector('[data-exp]');
+      exp.style.display=exp.style.display==='none'?'':'none';
+      e.target.textContent=exp.style.display==='none'?'顯示正確答案與解析':'隱藏解析';
+    };
+  });
+}
+
+/* ---------- 詳解搜尋 ---------- */
+let searchResults=[], searchPage=1; const PAGE_SIZE=20;
+function highlight(text,kw){
+  const t=esc(text); if(!kw)return t;
+  const k=esc(kw).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return t.replace(new RegExp(k,'gi'),m=>'<mark>'+m+'</mark>');
+}
+function doSearch(){
+  const kw=$('searchInput').value.trim().toLowerCase();
+  searchResults=kw?questions.filter(q=>
+    (q.q+' '+q.opts.join(' ')+' '+(q.exp||'')+' '+q.cat+' '+(q.src||'')).toLowerCase().includes(kw))
+    :[...questions];
+  searchPage=1; renderSearch();
+}
+function renderSearch(){
+  const kw=$('searchInput').value.trim();
+  const pages=Math.max(1,Math.ceil(searchResults.length/PAGE_SIZE));
+  searchPage=Math.max(1,Math.min(searchPage,pages));
+  const slice=searchResults.slice((searchPage-1)*PAGE_SIZE,searchPage*PAGE_SIZE);
+  $('searchInfo').textContent=(kw?'關鍵字「'+kw+'」':'全部題目')+'：共 '+searchResults.length+' 題，每頁 '+PAGE_SIZE+' 題';
+  $('searchPageInfo').textContent='第 '+searchPage+' / '+pages+' 頁';
+  $('searchPrevBtn').disabled=searchPage<=1;
+  $('searchNextBtn').disabled=searchPage>=pages;
+  $('searchBody').innerHTML=slice.length?slice.map(q=>
+    '<div style="border-bottom:1px solid var(--border);padding:.9rem 0">'+
+    '<div class="qmeta"><span class="tag">ID '+q.id+'</span><span class="tag">'+highlight(q.cat,kw)+'</span>'+
+    (q.src?'<span class="tag">'+esc(q.src)+'</span>':'')+'</div>'+
+    qImgHTML(q)+'<div class="qtext" style="font-size:1.02em">'+highlight(q.q,kw)+'</div><div class="opts">'+
+    q.opts.map((o,i)=>'<div class="opt'+(i===q.ans?' correct':'')+'" style="cursor:default">'+
+      '<span class="letter">'+LETTERS[i]+'</span><span>'+highlight(o,kw)+'</span>'+
+      (i===q.ans?'<span class="mark">✓ 正確答案</span>':'')+'</div>').join('')+'</div>'+
+    (q.exp?'<div class="exp"><b>解析：</b>'+highlight(q.exp,kw)+'</div>':'')+'</div>'
+  ).join(''):'<p class="muted">找不到符合的題目，換個關鍵字試試。</p>';
+}
+let searchDebounce=null;
+$('searchInput').addEventListener('input',()=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(doSearch,250);});
+$('searchBtn').onclick=doSearch;
+$('searchPrevBtn').onclick=()=>{searchPage--;renderSearch();};
+$('searchNextBtn').onclick=()=>{searchPage++;renderSearch();};
+
+/* ---------- 站長後台 ---------- */
+let serverUsers=null;
+function localUsers(){
+  const names=new Set(lsGet('iq_users',[]));
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('iq_rec_'))names.add(k.slice(7));
+  }
+  return [...names].map(u=>{
+    const rec=Object.assign(emptyRecord(),lsGet(recordKey(u),emptyRecord()));
+    return Object.assign({user:u,source:'本機',updatedAt:rec.updatedAt||0},computeStats(rec));
+  });
+}
+async function renderAdmin(){
+  if(!isAdmin())return;
+  const locals=localUsers();
+  const rows=new Map(locals.map(u=>[u.user,Object.assign({},u)]));
+  if(serverUsers)serverUsers.forEach(u=>{
+    if(rows.has(u.user))rows.get(u.user).source='本機＋伺服器';
+    else rows.set(u.user,Object.assign({source:'伺服器'},u));
+  });
+  const list=[...rows.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const totA=list.reduce((s,u)=>s+(u.total||0),0), totC=list.reduce((s,u)=>s+(u.correct||0),0);
+  $('admUsers').textContent=list.length;
+  $('admAnswered').textContent=totA; $('admCorrect').textContent=totC;
+  $('admRate').textContent=totA?Math.round(totC/totA*100)+'%':'—';
+  $('admQuestions').textContent=questions.length;
+  $('admUserRows').innerHTML=list.length?list.map(u=>
+    '<tr><td><b>'+esc(u.user)+'</b></td><td>'+esc(u.source)+'</td><td>'+(u.total||0)+'</td><td>'+(u.correct||0)+'</td>'+
+    '<td>'+(u.rate==null?'—':u.rate+'%')+'</td><td>'+(u.fav||0)+'</td>'+
+    '<td>'+(u.updatedAt?new Date(u.updatedAt).toLocaleString():'—')+'</td></tr>').join('')
+    :'<tr><td colspan="7" class="muted">尚無用戶紀錄</td></tr>';
+}
+$('admRefreshBtn').onclick=async()=>{
+  try{
+    const res=await fetch('/api/record?list=1');
+    const data=await res.json().catch(()=>({}));
+    serverUsers=data.users||[];
+    toast(data.stored?'已取得伺服器用戶清單（'+serverUsers.length+' 人）':'伺服器未設定 KV，僅顯示本機用戶');
+  }catch(e){serverUsers=[];toast('無法連線伺服器，僅顯示本機用戶');}
+  renderAdmin();
+};
+function fillAdminForm(q){
+  $('admQId').value=q?q.id:''; $('admQCat').value=q?q.cat:'';
+  $('admQQ').value=q?q.q:''; $('admQExp').value=q?(q.exp||''):'';
+  $('admQSrc').value=q?(q.src||'站長新增'):'站長新增';
+  $('admQAns').value=q?q.ans:0;
+  for(let i=0;i<4;i++)$('admOpt'+i).value=q?q.opts[i]:'';
+}
+$('admLoadBtn').onclick=()=>{
+  const id=parseInt($('admLoadId').value,10), q=questions.find(x=>x.id===id);
+  if(!q){toast('找不到 ID '+id+' 的題目');return;}
+  fillAdminForm(q); toast('已載入題目 ID '+id);
+};
+$('admNewBtn').onclick=()=>{fillAdminForm(null);$('admLoadId').value='';toast('填好內容後按「儲存題目」新增');};
+$('admSaveBtn').onclick=()=>{
+  const q={cat:$('admQCat').value.trim(),q:$('admQQ').value.trim(),
+    opts:[0,1,2,3].map(i=>$('admOpt'+i).value.trim()),
+    ans:Number($('admQAns').value),exp:$('admQExp').value.trim(),src:$('admQSrc').value.trim()||'站長新增'};
+  if(!q.cat||!q.q||q.opts.some(o=>!o)){toast('分類、題目與四個選項都必須填寫');return;}
+  const ov=getOverride(), idVal=parseInt($('admQId').value,10);
+  const existing=!isNaN(idVal)?questions.find(x=>x.id===idVal):null;
+  if(existing&&existing.img){q.img=existing.img;if(existing.imgCredit)q.imgCredit=existing.imgCredit;}
+  if(existing){
+    q.id=idVal;
+    const ai=ov.added.findIndex(x=>x.id===idVal);
+    if(ai>=0)ov.added[ai]=q; else ov.edited[idVal]=q;
+    ov.deleted=ov.deleted.filter(d=>d!==idVal);
+    toast('題目 ID '+idVal+' 已更新');
+  }else{
+    q.id=Math.max(0,...questions.map(x=>x.id),...ov.added.map(x=>x.id))+1;
+    ov.added.push(q); $('admQId').value=q.id;
+    toast('已新增題目 ID '+q.id);
+  }
+  lsSet('iq_override',ov); applyOverride(); afterQuestionsChanged();
+};
+$('admDeleteBtn').onclick=()=>{
+  const id=parseInt($('admQId').value,10);
+  if(isNaN(id)||!questions.some(x=>x.id===id)){toast('請先載入要刪除的題目');return;}
+  if(!confirm('確定刪除題目 ID '+id+'？'))return;
+  const ov=getOverride();
+  ov.added=ov.added.filter(x=>x.id!==id);
+  delete ov.edited[id];
+  if(baseQuestions.some(x=>x.id===id)&&!ov.deleted.includes(id))ov.deleted.push(id);
+  lsSet('iq_override',ov); applyOverride(); fillAdminForm(null); afterQuestionsChanged();
+  toast('題目 ID '+id+' 已刪除');
+};
+$('admExportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(questions,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='questions-export.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('已匯出 '+questions.length+' 題');
+};
+$('admClearLocalBtn').onclick=()=>{
+  if(!confirm('確定清除本機所有用戶的作答紀錄？此動作無法復原。'))return;
+  const keys=[]; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('iq_rec_'))keys.push(k);}
+  keys.forEach(k=>localStorage.removeItem(k));
+  localStorage.removeItem('iq_users');
+  record=emptyRecord(); pendingSel={}; refreshAll(); renderAdmin();
+  toast('本機紀錄已清除（'+keys.length+' 位用戶）');
+};
+$('admClearServerBtn').onclick=async()=>{
+  if(!confirm('確定清除伺服器上所有用戶紀錄？此動作無法復原。'))return;
+  try{
+    const res=await fetch('/api/record',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'clearAll',admin:ADMIN})});
+    const data=await res.json().catch(()=>({}));
+    serverUsers=[]; renderAdmin();
+    toast(data.stored?'伺服器紀錄已清除':'伺服器未設定 KV，無紀錄可清除');
+  }catch(e){toast('無法連線伺服器');}
+};
+$('admClearOverrideBtn').onclick=()=>{
+  if(!confirm('確定還原題庫？站長新增/編輯/刪除的題目變更將全部取消。'))return;
+  localStorage.removeItem('iq_override'); applyOverride(); afterQuestionsChanged();
+  toast('題庫已還原為原始 '+questions.length+' 題');
+};
+function afterQuestionsChanged(){
+  renderCats(); practiceIdx=Math.min(practiceIdx,Math.max(0,filteredQuestions().length-1));
+  renderPractice(); doSearch(); renderWrong(); renderAdmin();
+}
+
+/* ---------- 射箭遊戲 ---------- */
+const game={inited:false,arrowsLeft:10,scores:[],wind:0,aiming:false,dragStart:null,dragCur:null,
+  flying:null,stuck:[],popup:null,over:false,raf:null,W:900,H:460};
+function newWind(){let w=0;while(Math.abs(w)<0.5)w=Math.round((Math.random()*12-6)*10)/10;game.wind=w;updateGameHud();}
+function updateGameHud(){
+  $('gameArrow').textContent=Math.min(10,11-game.arrowsLeft)+'/10';
+  $('gameScore').textContent=game.scores.reduce((a,b)=>a+b,0);
+  const w=game.wind;
+  $('gameWind').textContent=(w>0?'→ ':'← ')+Math.abs(w).toFixed(1)+' m/s';
+  $('gameLast').textContent=game.scores.length?game.scores[game.scores.length-1]+' 分':'—';
+}
+function resetGame(){
+  game.arrowsLeft=10;game.scores=[];game.stuck=[];game.flying=null;game.aiming=false;
+  game.over=false;game.popup=null;$('gameMsg').textContent='';
+  $('powerBar').style.width='0';newWind();
+}
+function initGame(){
+  const canvas=$('archeryCanvas');
+  const resize=()=>{
+    const w=canvas.parentElement.clientWidth||900;
+    game.W=Math.max(320,Math.min(900,w));
+    game.H=game.W<560?380:460;
+    const dpr=window.devicePixelRatio||1;
+    canvas.width=game.W*dpr; canvas.height=game.H*dpr;
+    canvas.style.height=game.H+'px';
+    canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  };
+  resize();
+  if(!game.inited){
+    game.inited=true; resetGame();
+    window.addEventListener('resize',()=>{if($('panel-game').classList.contains('active'))resize();});
+    const pos=e=>{const r=canvas.getBoundingClientRect();
+      return {x:(e.clientX-r.left)*game.W/r.width,y:(e.clientY-r.top)*game.H/r.height};};
+    canvas.addEventListener('pointerdown',e=>{
+      if(game.over||game.flying||game.arrowsLeft<=0)return;
+      e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+      game.aiming=true; game.dragStart=pos(e); game.dragCur=pos(e);
+    });
+    canvas.addEventListener('pointermove',e=>{if(game.aiming){e.preventDefault();game.dragCur=pos(e);}});
+    const release=e=>{
+      if(!game.aiming)return;
+      game.aiming=false; $('powerBar').style.width='0';
+      const shot=aimVector();
+      if(!shot||shot.power<0.12){return;}
+      const s=game.W/900, speed=(360+shot.power*640)*s;
+      const bow=bowPos();
+      game.flying={x:bow.x,y:bow.y,vx:Math.cos(shot.angle)*speed,vy:-Math.sin(shot.angle)*speed,prevX:bow.x};
+    };
+    canvas.addEventListener('pointerup',release);
+    canvas.addEventListener('pointercancel',()=>{game.aiming=false;$('powerBar').style.width='0';});
+    $('gameRestartBtn').onclick=()=>{resetGame();toast('新的一局，10 支箭！');};
+    const loop=()=>{if($('panel-game').classList.contains('active')){stepGame();drawGame();}
+      game.raf=requestAnimationFrame(loop);};
+    loop();
+  }
+  updateGameHud();
+}
+function bowPos(){return {x:game.W*0.14,y:game.H*0.58};}
+function targetPos(){return {x:game.W*0.84,y:game.H*0.42,r:Math.max(52,Math.min(95,Math.min(game.W,game.H)*0.21))};}
+function aimVector(){
+  if(!game.dragStart||!game.dragCur)return null;
+  const dx=game.dragCur.x-game.dragStart.x, dy=game.dragCur.y-game.dragStart.y;
+  const dist=Math.hypot(dx,dy);
+  const power=Math.max(0,Math.min(1,dist/(game.W*0.34)));
+  let angle=Math.atan2(dy,Math.max(24,-dx)); // 往下拖=抬高，往左拖=蓄力
+  angle=Math.max(-0.18,Math.min(1.05,angle));
+  return {power,angle,dx,dy};
+}
+let lastStep=0;
+function stepGame(){
+  const now=performance.now();
+  const dt=Math.min(0.033,lastStep?(now-lastStep)/1000:0.016); lastStep=now;
+  if(game.aiming){const a=aimVector();$('powerBar').style.width=(a?a.power*100:0)+'%';}
+  const f=game.flying; if(!f)return;
+  const s=game.W/900, g=540*s, windAcc=game.wind*15*s, t=targetPos();
+  f.prevX=f.x; const prevY=f.y;
+  f.vx+=windAcc*dt; f.vy+=g*dt; f.x+=f.vx*dt; f.y+=f.vy*dt;
+  if(f.prevX<t.x&&f.x>=t.x){
+    const ratio=(t.x-f.prevX)/(f.x-f.prevX), hitY=prevY+(f.y-prevY)*ratio, dy=Math.abs(hitY-t.y);
+    if(dy<=t.r){
+      const score=Math.max(1,10-Math.floor(dy/t.r*10));
+      game.stuck.push({x:t.x,y:hitY,angle:Math.atan2(f.vy,f.vx)});
+      finishShot(score,score===10?'🎯 正中靶心！10 分':score>=8?'好箭！'+score+' 分':score+' 分');
+      return;
+    }
+  }
+  if(f.y>=game.H*0.88||f.x>game.W+40||f.x<-40){
+    finishShot(0,'脫靶了，0 分。注意風向再試一次！');
+  }
+}
+function finishShot(score,msg){
+  game.flying=null; game.scores.push(score); game.arrowsLeft--;
+  game.popup={text:score>0?score+' 分':'脫靶',until:performance.now()+1400};
+  if(game.arrowsLeft<=0){
+    game.over=true;
+    const total=game.scores.reduce((a,b)=>a+b,0);
+    const grade=total>=85?'🏆 神射手！':total>=65?'👍 弓術精湛':total>=45?'💪 不錯的表現':'🏹 繼續練習，山林獵人養成中';
+    $('gameMsg').textContent='10 支箭射完，總分 '+total+' / 100。'+grade+' 按「重新開始」再來一局。';
+  }else{
+    $('gameMsg').textContent=msg+'（剩 '+game.arrowsLeft+' 支箭）';
+    newWind();
+  }
+  updateGameHud();
+}
+function drawArrow(ctx,x,y,angle,len){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.strokeStyle='#6b4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(0,0);ctx.stroke();
+  ctx.fillStyle='#cfd4d8';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-9,-4);ctx.lineTo(-9,4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(-len+12,-7);ctx.lineTo(-len+16,0);ctx.lineTo(-len+12,7);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function drawGame(){
+  const canvas=$('archeryCanvas'), ctx=canvas.getContext('2d');
+  const W=game.W,H=game.H,night=document.body.classList.contains('night');
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  if(night){sky.addColorStop(0,'#141c33');sky.addColorStop(.7,'#2b3350');sky.addColorStop(1,'#3d3a4a');}
+  else{sky.addColorStop(0,'#8fd0f0');sky.addColorStop(.7,'#cdeefb');sky.addColorStop(1,'#fdf3d8');}
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // 太陽/月亮
+  ctx.fillStyle=night?'#f4ecd2':'#ffd94d';
+  ctx.beginPath();ctx.arc(W*0.88,H*0.13,night?20:28,0,7);ctx.fill();
+  if(!night){ctx.fillStyle='rgba(255,217,77,.3)';ctx.beginPath();ctx.arc(W*0.88,H*0.13,42,0,7);ctx.fill();}
+  // 雲
+  ctx.fillStyle=night?'rgba(200,205,230,.25)':'rgba(255,255,255,.85)';
+  [[.2,.14,1],[.5,.09,.7],[.68,.2,.55]].forEach(([cx,cy,cs])=>{
+    const drift=(performance.now()/90+game.wind*8)%(W+240)-120;
+    const x=(cx*W+drift*0.15)%(W+160)-80,y=cy*H;
+    ctx.beginPath();ctx.ellipse(x,y,44*cs,15*cs,0,0,7);ctx.ellipse(x+30*cs,y+4,32*cs,12*cs,0,0,7);ctx.fill();
+  });
+  // 山
+  const ridge=(base,amp,color,seed)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,H);
+    for(let x=0;x<=W;x+=16){ctx.lineTo(x,base-Math.abs(Math.sin(x*0.008+seed))*amp-Math.sin(x*0.02+seed*2)*amp*0.25);}
+    ctx.lineTo(W,H);ctx.closePath();ctx.fill();};
+  ridge(H*0.78,H*0.34,night?'#232c42':'#7fae8e',1.7);
+  ridge(H*0.86,H*0.26,night?'#1b2a24':'#4f8a5f',4.2);
+  // 地面
+  ctx.fillStyle=night?'#24351f':'#69a855';ctx.fillRect(0,H*0.88,W,H*0.12);
+  ctx.fillStyle=night?'#2e4427':'#7fbc66';ctx.fillRect(0,H*0.88,W,5);
+  // 樹
+  const tree=(x,sc)=>{const gy=H*0.88;ctx.fillStyle='#5d4028';ctx.fillRect(x-3*sc,gy-26*sc,6*sc,26*sc);
+    ctx.fillStyle=night?'#1e3a2a':'#2f6b3e';
+    [[0,-58,26],[0,-42,32],[0,-26,38]].forEach(([ox,oy,r])=>{ctx.beginPath();ctx.moveTo(x+(ox-r)*sc,gy+oy*sc+22*sc);
+      ctx.lineTo(x+ox*sc,gy+oy*sc);ctx.lineTo(x+(ox+r)*sc,gy+oy*sc+22*sc);ctx.closePath();ctx.fill();});};
+  tree(W*0.34,0.8);tree(W*0.55,0.6);tree(W*0.06,1);
+  const bow=bowPos(),t=targetPos();
+  // 靶架
+  ctx.strokeStyle='#6b4a2a';ctx.lineWidth=6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(t.x,t.y+t.r*0.7);ctx.lineTo(t.x-t.r*0.55,H*0.88);
+  ctx.moveTo(t.x,t.y+t.r*0.7);ctx.lineTo(t.x+t.r*0.55,H*0.88);ctx.stroke();
+  // 靶面 10 環
+  const ringColors=['#f5f5f5','#f5f5f5','#2b2b2b','#2b2b2b','#3a7bd5','#3a7bd5','#d53a3a','#d53a3a','#f2c531','#f2c531'];
+  for(let i=0;i<10;i++){
+    ctx.fillStyle=ringColors[i];ctx.beginPath();
+    ctx.arc(t.x,t.y,t.r*(10-i)/10,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(t.x,t.y,2.5,0,7);ctx.fill();
+  // 已射中插在靶上的箭
+  game.stuck.forEach(a=>drawArrow(ctx,a.x,a.y,a.angle,46));
+  // 射手（簡化人物）
+  const gy=H*0.88;
+  ctx.strokeStyle=night?'#e8dcc4':'#4a3220';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath(); // 腿
+  ctx.moveTo(bow.x-8,gy);ctx.lineTo(bow.x-2,gy-38);ctx.lineTo(bow.x+10,gy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(bow.x-2,gy-38);ctx.lineTo(bow.x,bow.y+8);ctx.stroke(); // 軀幹
+  ctx.fillStyle=night?'#e8dcc4':'#c98d5f';
+  ctx.beginPath();ctx.arc(bow.x+2,bow.y-16,11,0,7);ctx.fill(); // 頭
+  ctx.fillStyle='#9a3b26';ctx.fillRect(bow.x-9,bow.y-28,22,6); // 頭巾
+  // 瞄準狀態
+  let angle=0.12,pull=0;
+  if(game.aiming){const a=aimVector();if(a){angle=a.angle;pull=a.power;}}
+  // 手臂（持弓手伸向靶）
+  const handX=bow.x+Math.cos(angle)*34,handY=bow.y-Math.sin(angle)*34;
+  ctx.strokeStyle=night?'#e8dcc4':'#4a3220';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(bow.x,bow.y+4);ctx.lineTo(handX,handY);ctx.stroke();
+  // 弓身（弧）與弦
+  const bowR=52,bowCx=handX,bowCy=handY;
+  const topA=angle-Math.PI/2+0.5,botA=angle+Math.PI/2-0.5;
+  const top={x:bowCx+Math.cos(topA)*bowR,y:bowCy+Math.sin(topA)*bowR};
+  const bot={x:bowCx+Math.cos(botA)*bowR,y:bowCy+Math.sin(botA)*bowR};
+  ctx.strokeStyle='#7a4a21';ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(bowCx,bowCy,bowR,topA,botA);ctx.stroke();
+  const pullPt={x:handX-Math.cos(angle)*(10+pull*46),y:handY+Math.sin(angle)*(10+pull*46)};
+  ctx.strokeStyle=night?'#ddd':'#555';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(pullPt.x,pullPt.y);ctx.lineTo(bot.x,bot.y);ctx.stroke();
+  // 拉弓手
+  ctx.strokeStyle=night?'#e8dcc4':'#4a3220';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(bow.x,bow.y+4);ctx.lineTo(pullPt.x,pullPt.y);ctx.stroke();
+  // 搭箭（未射出時）與拋物線預覽
+  if(!game.flying&&!game.over&&game.arrowsLeft>0){
+    drawArrow(ctx,handX+Math.cos(angle)*16,handY-Math.sin(angle)*16,angle===0?0:-angle,58);
+    if(game.aiming&&pull>0.05){
+      const s=W/900,speed=(360+pull*640)*s;
+      let px=bow.x,py=bow.y,vx=Math.cos(angle)*speed,vy=-Math.sin(angle)*speed;
+      ctx.fillStyle=night?'rgba(255,240,200,.85)':'rgba(154,59,38,.75)';
+      for(let i=0;i<46;i++){
+        const dt=0.045;vx+=game.wind*15*s*dt;vy+=540*s*dt;px+=vx*dt;py+=vy*dt;
+        if(px>t.x||py>H*0.88)break;
+        if(i%2===0){ctx.beginPath();ctx.arc(px,py,3,0,7);ctx.fill();}
+      }
+      // 力道文字
+      ctx.fillStyle=night?'#fff3d6':'#7c2d1e';ctx.font='bold 15px sans-serif';
+      ctx.fillText('力道 '+Math.round(pull*100)+'%',bow.x-10,bow.y-78);
+    }
+  }
+  // 飛行中的箭
+  if(game.flying){
+    const f=game.flying;
+    drawArrow(ctx,f.x,f.y,Math.atan2(f.vy,f.vx),52);
+  }
+  // 風向旗（靶旁）
+  const flagX=t.x,flagY=t.y-t.r-26,flap=Math.sin(performance.now()/160)*3;
+  ctx.strokeStyle='#6b4a2a';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(flagX,flagY+22);ctx.lineTo(flagX,flagY-14);ctx.stroke();
+  const dir=game.wind>=0?1:-1,len=14+Math.abs(game.wind)*4;
+  ctx.fillStyle='#d53a3a';ctx.beginPath();
+  ctx.moveTo(flagX,flagY-14);ctx.lineTo(flagX+dir*len,flagY-8+flap);ctx.lineTo(flagX,flagY-2);ctx.closePath();ctx.fill();
+  // 得分彈出
+  if(game.popup&&performance.now()<game.popup.until){
+    ctx.fillStyle=night?'#ffd94d':'#9a3b26';ctx.font='900 34px sans-serif';ctx.textAlign='center';
+    ctx.fillText(game.popup.text,t.x,t.y-t.r-44);ctx.textAlign='left';
+  }
+  if(game.over){
+    ctx.fillStyle='rgba(20,12,6,.45)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff8ec';ctx.font='900 30px sans-serif';ctx.textAlign='center';
+    ctx.fillText('總分 '+game.scores.reduce((a,b)=>a+b,0)+' / 100',W/2,H/2-8);
+    ctx.font='16px sans-serif';ctx.fillText('按下方「重新開始」再來一局',W/2,H/2+24);
+    ctx.textAlign='left';
+  }
+}
+
+/* ---------- 啟動 ---------- */
+function refreshAll(){
+  renderCats(); renderPractice(); renderWrong(); doSearch(); renderExamHistory();
+  if(isAdmin())renderAdmin();
+}
+applySettings();
+loadLocalRecord();
+updateAccountUI();
+loadQuestions().then(async()=>{
+  refreshAll();
+  if(currentUser)await pullFromServer();
+}).catch(err=>{
+  $('practiceBody').innerHTML='<p class="hint">題庫載入失敗：'+esc(err.message)+'。請確認 questions.json 與本頁在同一目錄。</p>';
+});
+</script>
+</body>
+</html>
