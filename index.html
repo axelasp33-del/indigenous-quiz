@@ -398,6 +398,7 @@ const $=id=>document.getElementById(id);
 const LETTERS=['A','B','C','D'];
 const ADMIN='@xel@';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function typeTag(q){return q.sub?'<span class="tag">類型：'+esc(q.sub)+'</span>':'';}
 let toastTimer=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
 function lsGet(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
@@ -642,7 +643,7 @@ function renderPractice(){
   const fav=record.favorites.includes(q.id);
   $('practiceProgress').style.width=((practiceIdx+1)/list.length*100)+'%';
   let html='<div class="qmeta"><span class="tag">第 '+(practiceIdx+1)+' / '+list.length+' 題</span>'+
-    '<span class="tag">ID '+q.id+'</span><span class="tag">'+esc(q.cat)+'</span>'+
+    '<span class="tag">ID '+q.id+'</span><span class="tag">'+esc(q.cat)+'</span>'+typeTag(q)+
     (q.src?'<span class="tag">'+esc(q.src)+'</span>':'')+
     '<span class="spacer"></span>'+
     '<button class="fav-btn'+(fav?' on':'')+'" id="favBtn" title="收藏">'+(fav?'★':'☆')+'</button></div>'+
@@ -729,7 +730,7 @@ function renderExam(){
   $('examPos').textContent='第 '+(exam.idx+1)+' / 20 題';
   $('examAnswered').textContent=answered;
   $('examProgress').style.width=(answered/20*100)+'%';
-  $('examBody').innerHTML='<div class="qmeta"><span class="tag">'+esc(q.cat)+'</span><span class="tag">ID '+q.id+'</span></div>'+
+  $('examBody').innerHTML='<div class="qmeta"><span class="tag">'+esc(q.cat)+'</span>'+typeTag(q)+'<span class="tag">ID '+q.id+'</span></div>'+
     qImgHTML(q)+'<div class="qtext">'+esc(q.q)+'</div><div class="opts">'+
     q.opts.map((_,i)=>optHTML(q,i,{sel:(q.id in exam.ans?exam.ans[q.id]:null),locked:false})).join('')+'</div>';
   $('examBody').querySelectorAll('.opt').forEach(btn=>{
@@ -773,7 +774,7 @@ $('examSubmitBtn').onclick=()=>{
     exam.qs.map((q,i)=>{
       const sel=q.id in exam.ans?exam.ans[q.id]:null, ok=sel===q.ans;
       return '<div style="border-bottom:1px solid var(--border);padding:.9rem 0">'+
-        '<div class="qmeta"><span class="tag">第 '+(i+1)+' 題</span><span class="tag">'+esc(q.cat)+'</span>'+
+        '<div class="qmeta"><span class="tag">第 '+(i+1)+' 題</span><span class="tag">'+esc(q.cat)+'</span>'+typeTag(q)+
         '<span class="verdict '+(ok?'ok':'no')+'">'+(sel===null?'未作答':ok?'✓ 答對':'✗ 答錯')+'</span></div>'+
         qImgHTML(q)+'<div class="qtext" style="font-size:1.02em">'+esc(q.q)+'</div><div class="opts">'+
         q.opts.map((_,j)=>optHTML(q,j,{sel,locked:true})).join('')+'</div>'+
@@ -805,7 +806,7 @@ function renderWrong(){
   body.innerHTML='<p class="muted">共 '+list.length+' 題錯題</p>'+list.map(q=>{
     const att=wrongAttempt[q.id];
     return '<div class="card" style="box-shadow:none" data-wrong="'+q.id+'">'+
-      '<div class="qmeta"><span class="tag">ID '+q.id+'</span><span class="tag">'+esc(q.cat)+'</span>'+
+      '<div class="qmeta"><span class="tag">ID '+q.id+'</span><span class="tag">'+esc(q.cat)+'</span>'+typeTag(q)+
       '<span class="muted">上次答：'+LETTERS[record.answers[q.id].sel]+'</span></div>'+
       qImgHTML(q)+'<div class="qtext" style="font-size:1.02em">'+esc(q.q)+'</div><div class="opts">'+
       q.opts.map((_,i)=>optHTML(q,i,{sel:att!=null?att:null,locked:false})).join('')+'</div>'+
@@ -845,7 +846,7 @@ function highlight(text,kw){
 function doSearch(){
   const kw=$('searchInput').value.trim().toLowerCase();
   searchResults=kw?questions.filter(q=>
-    (q.q+' '+q.opts.join(' ')+' '+(q.exp||'')+' '+q.cat+' '+(q.src||'')).toLowerCase().includes(kw))
+    (q.q+' '+q.opts.join(' ')+' '+(q.exp||'')+' '+q.cat+' '+(q.sub||'')+' '+(q.src||'')).toLowerCase().includes(kw))
     :[...questions];
   searchPage=1; renderSearch();
 }
@@ -860,7 +861,7 @@ function renderSearch(){
   $('searchNextBtn').disabled=searchPage>=pages;
   $('searchBody').innerHTML=slice.length?slice.map(q=>
     '<div style="border-bottom:1px solid var(--border);padding:.9rem 0">'+
-    '<div class="qmeta"><span class="tag">ID '+q.id+'</span><span class="tag">'+highlight(q.cat,kw)+'</span>'+
+    '<div class="qmeta"><span class="tag">ID '+q.id+'</span><span class="tag">'+highlight(q.cat,kw)+'</span>'+typeTag(q)+
     (q.src?'<span class="tag">'+esc(q.src)+'</span>':'')+'</div>'+
     qImgHTML(q)+'<div class="qtext" style="font-size:1.02em">'+highlight(q.q,kw)+'</div><div class="opts">'+
     q.opts.map((o,i)=>'<div class="opt'+(i===q.ans?' correct':'')+'" style="cursor:default">'+
