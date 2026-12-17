@@ -164,7 +164,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
   <button data-tab="exam">隨機<br>模擬考</button>
   <button data-tab="wrong">錯題<br>複習<span id="wrongBadge"></span></button>
   <button data-tab="search">即時<br>詳解搜尋</button>
-  <button data-tab="game">射箭<br>遊戲</button>
+  <button data-tab="game">輕鬆<br>小遊戲</button>
   <button data-tab="settings">設定</button>
   <button data-tab="admin" id="adminTabBtn" style="display:none">站長<br>後台</button>
 </div></nav>
@@ -266,22 +266,41 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
   </div>
 </section>
 
-<!-- 射箭遊戲 -->
+<!-- 輕鬆小遊戲（原版 resilient-pony 移植） -->
 <section class="panel" id="panel-game">
-  <div class="game-hud">
-    <div class="stat"><b id="gameArrow">1/10</b><span>箭數</span></div>
-    <div class="stat rate"><b id="gameScore">0</b><span>總分</span></div>
-    <div class="stat"><b id="gameWind">—</b><span>風力</span></div>
-    <div class="stat good"><b id="gameLast">—</b><span>上一箭</span></div>
+ <div style="background:#0f172a;padding:1.2rem;border-radius:1.5rem;border:1px solid #334155;color:#fff">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:rgba(30,41,59,.85);padding:.7rem 1rem;border-radius:1rem;border:1px solid #334155;flex-wrap:wrap">
+   <div style="display:flex;align-items:center;gap:.7rem">
+    <div style="width:2.5rem;height:2.5rem;border-radius:.7rem;background:#ea580c;display:flex;align-items:center;justify-content:center;font-size:1.2rem">🎯</div>
+    <div><div style="font-weight:800">原住民神射手大挑戰</div>
+    <div style="font-size:.72rem;color:#94a3b8">拖曳拉弓，獵取山林野獸！按 ESC 鍵可隨時返回題庫。</div></div>
+   </div>
+   <div style="display:flex;gap:.5rem;align-items:center">
+    <div style="background:rgba(15,23,42,.8);padding:.35rem .7rem;border-radius:.7rem;border:1px solid #334155;text-align:center"><span style="color:#94a3b8;font-size:.6rem;display:block">時間</span><b id="mg-timer" style="color:#fb923c;font-family:monospace">02:00</b></div>
+    <div style="background:rgba(15,23,42,.8);padding:.35rem .7rem;border-radius:.7rem;border:1px solid #334155;text-align:center"><span style="color:#94a3b8;font-size:.6rem;display:block">得分</span><b id="mg-score" style="color:#34d399;font-family:monospace">0</b></div>
+    <button type="button" onclick="exitMiniGame()" style="background:#334155;color:#fff;border:0;padding:.55rem .8rem;border-radius:.7rem;font-size:.75rem;font-weight:700;cursor:pointer">離開遊戲 (ESC)</button>
+   </div>
   </div>
-  <canvas id="archeryCanvas" width="900" height="460"></canvas>
-  <div class="power-wrap"><div id="powerBar"></div></div>
-  <div class="row" style="margin-top:.7rem">
-    <span class="muted">按住畫面往左下拖曳拉弓蓄力，瞄準後放開射箭。拖得越遠力道越大，往下拖越多箭飛得越高；注意風向！</span>
-    <span class="spacer"></span>
-    <button class="btn ghost" id="gameRestartBtn">重新開始</button>
+  <div style="position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(to bottom,#0c4a6e,#022c22,#064e3b);border-radius:1rem;overflow:hidden;border:1px solid #334155;margin-top:1rem">
+   <canvas id="archeryCanvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:crosshair;touch-action:none"></canvas>
+   <div id="mg-screen-start" style="position:absolute;inset:0;background:rgba(2,6,23,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.2rem;text-align:center;z-index:2">
+    <div style="font-size:2.2rem">🏹</div>
+    <div style="font-size:1.4rem;font-weight:800">山林獵場挑戰賽</div>
+    <div style="font-size:.85rem;color:#cbd5e1;line-height:1.7">規則：每局 2 分鐘。點擊並向後拖曳拉弓瞄準，放開即射箭！<br>香蕉(1分) ｜ 西瓜(2分) ｜ 山豬(3分) ｜ 熊(5分) ｜ 老虎(8分)</div>
+    <button type="button" onclick="startArcheryGame()" style="background:linear-gradient(to right,#ea580c,#d97706);color:#fff;border:0;padding:.8rem 2rem;border-radius:.8rem;font-weight:800;cursor:pointer">開始狩獵</button>
+   </div>
+   <div id="mg-screen-gameover" style="position:absolute;inset:0;background:rgba(2,6,23,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.2rem;text-align:center;z-index:2">
+    <div style="font-size:2.2rem">🏆</div>
+    <div style="font-size:1.4rem;font-weight:800">時間到！狩獵結算</div>
+    <div style="font-size:.85rem;color:#cbd5e1">您在本次 2 分鐘挑戰中的表現：</div>
+    <div style="background:#0f172a;border:1px solid #334155;padding:1.1rem;border-radius:.8rem;width:100%;max-width:18rem">
+     <div style="display:flex;justify-content:space-between"><span>最終總得分</span><b id="mg-res-score" style="color:#34d399;font-family:monospace;font-size:1.3rem">0</b></div>
+     <div style="display:flex;justify-content:space-between;margin-top:.6rem"><span>狩獵評價</span><b id="mg-res-rank" style="color:#fbbf24">神射手</b></div>
+    </div>
+    <button type="button" onclick="startArcheryGame()" style="background:#ea580c;color:#fff;border:0;padding:.65rem 1.8rem;border-radius:.8rem;font-weight:800;cursor:pointer">再玩一次</button>
+   </div>
   </div>
-  <p id="gameMsg" style="font-weight:700"></p>
+ </div>
 </section>
 
 <!-- 設定 -->
@@ -436,7 +455,7 @@ function applyOverride(){
   questions.sort((a,b)=>a.id-b.id);
 }
 async function loadQuestions(){
-  const res=await fetch('questions.json');
+  const res=await fetch('questions.json?v=832-20261218',{cache:'no-store'});
   if(!res.ok)throw new Error('questions.json 載入失敗 '+res.status);
   baseQuestions=await res.json();
   applyOverride();
@@ -1010,238 +1029,108 @@ function afterQuestionsChanged(){
   renderPractice(); doSearch(); renderWrong(); renderAdmin();
 }
 
-/* ---------- 射箭遊戲 ---------- */
-const game={inited:false,arrowsLeft:10,scores:[],wind:0,aiming:false,dragStart:null,dragCur:null,
-  flying:null,stuck:[],popup:null,over:false,raf:null,W:900,H:460};
-function newWind(){let w=0;while(Math.abs(w)<0.5)w=Math.round((Math.random()*12-6)*10)/10;game.wind=w;updateGameHud();}
-function updateGameHud(){
-  $('gameArrow').textContent=Math.min(10,11-game.arrowsLeft)+'/10';
-  $('gameScore').textContent=game.scores.reduce((a,b)=>a+b,0);
-  const w=game.wind;
-  $('gameWind').textContent=(w>0?'→ ':'← ')+Math.abs(w).toFixed(1)+' m/s';
-  $('gameLast').textContent=game.scores.length?game.scores[game.scores.length-1]+' 分':'—';
-}
-function resetGame(){
-  game.arrowsLeft=10;game.scores=[];game.stuck=[];game.flying=null;game.aiming=false;
-  game.over=false;game.popup=null;$('gameMsg').textContent='';
-  $('powerBar').style.width='0';newWind();
-}
+/* ---------- 輕鬆小遊戲：原住民神射手（原版移植） ---------- */
+let mgState='START',mgScore=0,mgTimeLeft=120,mgTimerInt=null,mgInited=false;
+const mgArcher={x:100,y:270};let mgArrows=[],mgTargets=[],mgSpawnTimer=0,mgDragging=false,mgDragCur=null;
+const mgTargetTypes=[
+ {name:'香蕉',score:1,color:'#eab308',radius:32,icon:'🍌',speedFactor:1.1},
+ {name:'西瓜',score:2,color:'#ef4444',radius:40,icon:'🍉',speedFactor:1.0},
+ {name:'山豬',score:3,color:'#78716c',radius:48,icon:'🐗',speedFactor:0.85},
+ {name:'熊',score:5,color:'#451a03',radius:56,icon:'🐻',speedFactor:0.7},
+ {name:'老虎',score:8,color:'#f97316',radius:62,icon:'🐅',speedFactor:0.6}];
 function initGame(){
-  const canvas=$('archeryCanvas');
-  const resize=()=>{
-    const w=canvas.parentElement.clientWidth||900;
-    game.W=Math.max(320,Math.min(900,w));
-    game.H=game.W<560?380:460;
-    const dpr=window.devicePixelRatio||1;
-    canvas.width=game.W*dpr; canvas.height=game.H*dpr;
-    canvas.style.height=game.H+'px';
-    canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
-  };
-  resize();
-  if(!game.inited){
-    game.inited=true; resetGame();
-    window.addEventListener('resize',()=>{if($('panel-game').classList.contains('active'))resize();});
-    const pos=e=>{const r=canvas.getBoundingClientRect();
-      return {x:(e.clientX-r.left)*game.W/r.width,y:(e.clientY-r.top)*game.H/r.height};};
-    canvas.addEventListener('pointerdown',e=>{
-      if(game.over||game.flying||game.arrowsLeft<=0)return;
-      e.preventDefault(); canvas.setPointerCapture(e.pointerId);
-      game.aiming=true; game.dragStart=pos(e); game.dragCur=pos(e);
-    });
-    canvas.addEventListener('pointermove',e=>{if(game.aiming){e.preventDefault();game.dragCur=pos(e);}});
-    const release=e=>{
-      if(!game.aiming)return;
-      game.aiming=false; $('powerBar').style.width='0';
-      const shot=aimVector();
-      if(!shot||shot.power<0.12){return;}
-      const s=game.W/900, speed=(360+shot.power*640)*s;
-      const bow=bowPos();
-      game.flying={x:bow.x,y:bow.y,vx:Math.cos(shot.angle)*speed,vy:-Math.sin(shot.angle)*speed,prevX:bow.x};
-    };
-    canvas.addEventListener('pointerup',release);
-    canvas.addEventListener('pointercancel',()=>{game.aiming=false;$('powerBar').style.width='0';});
-    $('gameRestartBtn').onclick=()=>{resetGame();toast('新的一局，10 支箭！');};
-    const loop=()=>{if($('panel-game').classList.contains('active')){stepGame();drawGame();}
-      game.raf=requestAnimationFrame(loop);};
-    loop();
-  }
-  updateGameHud();
+ if(mgInited)return;mgInited=true;
+ const canvas=$('archeryCanvas');
+ const pos=e=>{const r=canvas.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
+  return{x:(t.clientX-r.left)*960/r.width,y:(t.clientY-r.top)*540/r.height};};
+ const down=e=>{if(mgState!=='PLAYING')return;e.preventDefault();mgDragging=true;mgDragCur=pos(e);};
+ const move=e=>{if(mgDragging){e.preventDefault();mgDragCur=pos(e);}};
+ const up=e=>{if(!mgDragging)return;mgDragging=false;
+  const dx=mgArcher.x-mgDragCur.x,dy=mgArcher.y-mgDragCur.y;
+  const power=Math.min(Math.hypot(dx,dy),150);
+  if(power>15&&mgState==='PLAYING'){const a=Math.atan2(dy,dx);
+   mgArrows.push({x:mgArcher.x,y:mgArcher.y,vx:Math.cos(a)*power*0.12,vy:Math.sin(a)*power*0.12});}};
+ canvas.addEventListener('mousedown',down);canvas.addEventListener('mousemove',move);
+ window.addEventListener('mouseup',up);
+ canvas.addEventListener('touchstart',down,{passive:false});
+ canvas.addEventListener('touchmove',move,{passive:false});
+ canvas.addEventListener('touchend',up);
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('panel-game').classList.contains('active'))exitMiniGame();});
 }
-function bowPos(){return {x:game.W*0.14,y:game.H*0.58};}
-function targetPos(){return {x:game.W*0.84,y:game.H*0.42,r:Math.max(52,Math.min(95,Math.min(game.W,game.H)*0.21))};}
-function aimVector(){
-  if(!game.dragStart||!game.dragCur)return null;
-  const dx=game.dragCur.x-game.dragStart.x, dy=game.dragCur.y-game.dragStart.y;
-  const dist=Math.hypot(dx,dy);
-  const power=Math.max(0,Math.min(1,dist/(game.W*0.34)));
-  let angle=Math.atan2(dy,Math.max(24,-dx)); // 往下拖=抬高，往左拖=蓄力
-  angle=Math.max(-0.18,Math.min(1.05,angle));
-  return {power,angle,dx,dy};
+function startArcheryGame(){
+ initGame();mgArrows=[];mgTargets=[];mgScore=0;mgTimeLeft=120;mgSpawnTimer=0;
+ $('mg-score').textContent='0';$('mg-timer').textContent='02:00';
+ $('mg-screen-start').style.display='none';$('mg-screen-gameover').style.display='none';
+ mgState='PLAYING';clearInterval(mgTimerInt);
+ mgTimerInt=setInterval(()=>{mgTimeLeft--;
+  $('mg-timer').textContent=String(Math.floor(Math.max(mgTimeLeft,0)/60)).padStart(2,'0')+':'+String(Math.max(mgTimeLeft,0)%60).padStart(2,'0');
+  if(mgTimeLeft<=0){clearInterval(mgTimerInt);endArcheryGame();}},1000);
+ requestAnimationFrame(archeryGameLoop);
 }
-let lastStep=0;
-function stepGame(){
-  const now=performance.now();
-  const dt=Math.min(0.033,lastStep?(now-lastStep)/1000:0.016); lastStep=now;
-  if(game.aiming){const a=aimVector();$('powerBar').style.width=(a?a.power*100:0)+'%';}
-  const f=game.flying; if(!f)return;
-  const s=game.W/900, g=540*s, windAcc=game.wind*15*s, t=targetPos();
-  f.prevX=f.x; const prevY=f.y;
-  f.vx+=windAcc*dt; f.vy+=g*dt; f.x+=f.vx*dt; f.y+=f.vy*dt;
-  if(f.prevX<t.x&&f.x>=t.x){
-    const ratio=(t.x-f.prevX)/(f.x-f.prevX), hitY=prevY+(f.y-prevY)*ratio, dy=Math.abs(hitY-t.y);
-    if(dy<=t.r){
-      const score=Math.max(1,10-Math.floor(dy/t.r*10));
-      game.stuck.push({x:t.x,y:hitY,angle:Math.atan2(f.vy,f.vx)});
-      finishShot(score,score===10?'🎯 正中靶心！10 分':score>=8?'好箭！'+score+' 分':score+' 分');
-      return;
-    }
-  }
-  if(f.y>=game.H*0.88||f.x>game.W+40||f.x<-40){
-    finishShot(0,'脫靶了，0 分。注意風向再試一次！');
-  }
+function endArcheryGame(){
+ mgState='GAMEOVER';$('mg-res-score').textContent=mgScore;
+ $('mg-res-rank').textContent=mgScore>=120?'部落大酋長・神射手':mgScore>=70?'資深勇士':mgScore>=30?'優秀獵人':'實習獵人';
+ const o=$('mg-screen-gameover');o.style.display='flex';
 }
-function finishShot(score,msg){
-  game.flying=null; game.scores.push(score); game.arrowsLeft--;
-  game.popup={text:score>0?score+' 分':'脫靶',until:performance.now()+1400};
-  if(game.arrowsLeft<=0){
-    game.over=true;
-    const total=game.scores.reduce((a,b)=>a+b,0);
-    const grade=total>=85?'🏆 神射手！':total>=65?'👍 弓術精湛':total>=45?'💪 不錯的表現':'🏹 繼續練習，山林獵人養成中';
-    $('gameMsg').textContent='10 支箭射完，總分 '+total+' / 100。'+grade+' 按「重新開始」再來一局。';
-  }else{
-    $('gameMsg').textContent=msg+'（剩 '+game.arrowsLeft+' 支箭）';
-    newWind();
-  }
-  updateGameHud();
+function exitMiniGame(){
+ clearInterval(mgTimerInt);mgState='START';
+ $('mg-screen-start').style.display='flex';$('mg-screen-gameover').style.display='none';
+ switchTab('practice');
 }
-function drawArrow(ctx,x,y,angle,len){
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-  ctx.strokeStyle='#6b4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(0,0);ctx.stroke();
-  ctx.fillStyle='#cfd4d8';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-9,-4);ctx.lineTo(-9,4);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(-len+12,-7);ctx.lineTo(-len+16,0);ctx.lineTo(-len+12,7);ctx.closePath();ctx.fill();
-  ctx.restore();
+function mgSpawnTarget(){
+ const rand=Math.random();
+ const tTiger=Math.min(0.1+mgScore*0.001,0.3),tBear=Math.min(0.25+mgScore*0.002,0.5);
+ const type=rand<tTiger?mgTargetTypes[4]:rand<tBear?mgTargetTypes[3]:rand<0.7?mgTargetTypes[2]:rand<0.85?mgTargetTypes[1]:mgTargetTypes[0];
+ const speed=(Math.random()*1.0+1.0+mgScore*0.005)*type.speedFactor;
+ mgTargets.push({type,x:1020,y:Math.random()*360+90,vx:-speed,vy:(Math.random()-0.5)*0.8});
 }
-function drawGame(){
-  const canvas=$('archeryCanvas'), ctx=canvas.getContext('2d');
-  const W=game.W,H=game.H,night=document.body.classList.contains('night');
-  const sky=ctx.createLinearGradient(0,0,0,H);
-  if(night){sky.addColorStop(0,'#141c33');sky.addColorStop(.7,'#2b3350');sky.addColorStop(1,'#3d3a4a');}
-  else{sky.addColorStop(0,'#8fd0f0');sky.addColorStop(.7,'#cdeefb');sky.addColorStop(1,'#fdf3d8');}
-  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  // 太陽/月亮
-  ctx.fillStyle=night?'#f4ecd2':'#ffd94d';
-  ctx.beginPath();ctx.arc(W*0.88,H*0.13,night?20:28,0,7);ctx.fill();
-  if(!night){ctx.fillStyle='rgba(255,217,77,.3)';ctx.beginPath();ctx.arc(W*0.88,H*0.13,42,0,7);ctx.fill();}
-  // 雲
-  ctx.fillStyle=night?'rgba(200,205,230,.25)':'rgba(255,255,255,.85)';
-  [[.2,.14,1],[.5,.09,.7],[.68,.2,.55]].forEach(([cx,cy,cs])=>{
-    const drift=(performance.now()/90+game.wind*8)%(W+240)-120;
-    const x=(cx*W+drift*0.15)%(W+160)-80,y=cy*H;
-    ctx.beginPath();ctx.ellipse(x,y,44*cs,15*cs,0,0,7);ctx.ellipse(x+30*cs,y+4,32*cs,12*cs,0,0,7);ctx.fill();
-  });
-  // 山
-  const ridge=(base,amp,color,seed)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,H);
-    for(let x=0;x<=W;x+=16){ctx.lineTo(x,base-Math.abs(Math.sin(x*0.008+seed))*amp-Math.sin(x*0.02+seed*2)*amp*0.25);}
-    ctx.lineTo(W,H);ctx.closePath();ctx.fill();};
-  ridge(H*0.78,H*0.34,night?'#232c42':'#7fae8e',1.7);
-  ridge(H*0.86,H*0.26,night?'#1b2a24':'#4f8a5f',4.2);
-  // 地面
-  ctx.fillStyle=night?'#24351f':'#69a855';ctx.fillRect(0,H*0.88,W,H*0.12);
-  ctx.fillStyle=night?'#2e4427':'#7fbc66';ctx.fillRect(0,H*0.88,W,5);
-  // 樹
-  const tree=(x,sc)=>{const gy=H*0.88;ctx.fillStyle='#5d4028';ctx.fillRect(x-3*sc,gy-26*sc,6*sc,26*sc);
-    ctx.fillStyle=night?'#1e3a2a':'#2f6b3e';
-    [[0,-58,26],[0,-42,32],[0,-26,38]].forEach(([ox,oy,r])=>{ctx.beginPath();ctx.moveTo(x+(ox-r)*sc,gy+oy*sc+22*sc);
-      ctx.lineTo(x+ox*sc,gy+oy*sc);ctx.lineTo(x+(ox+r)*sc,gy+oy*sc+22*sc);ctx.closePath();ctx.fill();});};
-  tree(W*0.34,0.8);tree(W*0.55,0.6);tree(W*0.06,1);
-  const bow=bowPos(),t=targetPos();
-  // 靶架
-  ctx.strokeStyle='#6b4a2a';ctx.lineWidth=6;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(t.x,t.y+t.r*0.7);ctx.lineTo(t.x-t.r*0.55,H*0.88);
-  ctx.moveTo(t.x,t.y+t.r*0.7);ctx.lineTo(t.x+t.r*0.55,H*0.88);ctx.stroke();
-  // 靶面 10 環
-  const ringColors=['#f5f5f5','#f5f5f5','#2b2b2b','#2b2b2b','#3a7bd5','#3a7bd5','#d53a3a','#d53a3a','#f2c531','#f2c531'];
-  for(let i=0;i<10;i++){
-    ctx.fillStyle=ringColors[i];ctx.beginPath();
-    ctx.arc(t.x,t.y,t.r*(10-i)/10,0,7);ctx.fill();
-    ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.stroke();
-  }
-  ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(t.x,t.y,2.5,0,7);ctx.fill();
-  // 已射中插在靶上的箭
-  game.stuck.forEach(a=>drawArrow(ctx,a.x,a.y,a.angle,46));
-  // 射手（簡化人物）
-  const gy=H*0.88;
-  ctx.strokeStyle=night?'#e8dcc4':'#4a3220';ctx.lineWidth=5;ctx.lineCap='round';
-  ctx.beginPath(); // 腿
-  ctx.moveTo(bow.x-8,gy);ctx.lineTo(bow.x-2,gy-38);ctx.lineTo(bow.x+10,gy);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(bow.x-2,gy-38);ctx.lineTo(bow.x,bow.y+8);ctx.stroke(); // 軀幹
-  ctx.fillStyle=night?'#e8dcc4':'#c98d5f';
-  ctx.beginPath();ctx.arc(bow.x+2,bow.y-16,11,0,7);ctx.fill(); // 頭
-  ctx.fillStyle='#9a3b26';ctx.fillRect(bow.x-9,bow.y-28,22,6); // 頭巾
-  ctx.fillStyle='#b3261e';ctx.beginPath();ctx.moveTo(bow.x-9,bow.y+2);ctx.lineTo(bow.x+9,bow.y+2);ctx.lineTo(bow.x+6,gy-34);ctx.lineTo(bow.x-7,gy-34);ctx.closePath();ctx.fill();ctx.fillStyle='#f2c531';ctx.fillRect(bow.x-8,bow.y+14,16,3);
-  // 瞄準狀態
-  let angle=0.12,pull=0;
-  if(game.aiming){const a=aimVector();if(a){angle=a.angle;pull=a.power;}}
-  // 手臂（持弓手伸向靶）
-  const handX=bow.x+Math.cos(angle)*34,handY=bow.y-Math.sin(angle)*34;
-  ctx.strokeStyle=night?'#e8dcc4':'#4a3220';ctx.lineWidth=5;
-  ctx.beginPath();ctx.moveTo(bow.x,bow.y+4);ctx.lineTo(handX,handY);ctx.stroke();
-  // 弓身（弧）與弦
-  const bowR=52,bowCx=handX,bowCy=handY;
-  const topA=angle-Math.PI/2+0.5,botA=angle+Math.PI/2-0.5;
-  const top={x:bowCx+Math.cos(topA)*bowR,y:bowCy+Math.sin(topA)*bowR};
-  const bot={x:bowCx+Math.cos(botA)*bowR,y:bowCy+Math.sin(botA)*bowR};
-  ctx.strokeStyle='#7a4a21';ctx.lineWidth=5;
-  ctx.beginPath();ctx.arc(bowCx,bowCy,bowR,topA,botA);ctx.stroke();
-  const pullPt={x:handX-Math.cos(angle)*(10+pull*46),y:handY+Math.sin(angle)*(10+pull*46)};
-  ctx.strokeStyle=night?'#ddd':'#555';ctx.lineWidth=1.6;
-  ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(pullPt.x,pullPt.y);ctx.lineTo(bot.x,bot.y);ctx.stroke();
-  // 拉弓手
-  ctx.strokeStyle=night?'#e8dcc4':'#4a3220';ctx.lineWidth=5;
-  ctx.beginPath();ctx.moveTo(bow.x,bow.y+4);ctx.lineTo(pullPt.x,pullPt.y);ctx.stroke();
-  // 搭箭（未射出時）與拋物線預覽
-  if(!game.flying&&!game.over&&game.arrowsLeft>0){
-    drawArrow(ctx,handX+Math.cos(angle)*16,handY-Math.sin(angle)*16,angle===0?0:-angle,58);
-    if(game.aiming&&pull>0.05){
-      const s=W/900,speed=(360+pull*640)*s;
-      let px=bow.x,py=bow.y,vx=Math.cos(angle)*speed,vy=-Math.sin(angle)*speed;
-      ctx.fillStyle=night?'rgba(255,240,200,.5)':'rgba(154,59,38,.45)';
-      for(let i=0;i<22;i++){
-        const dt=0.045;vx+=game.wind*15*s*dt;vy+=540*s*dt;px+=vx*dt;py+=vy*dt;
-        if(px>t.x||py>H*0.88)break;
-        if(i%2===0){ctx.beginPath();ctx.arc(px,py,3,0,7);ctx.fill();}
-      }
-      // 力道文字
-      ctx.fillStyle=night?'#fff3d6':'#7c2d1e';ctx.font='bold 15px sans-serif';
-      ctx.fillText('力道 '+Math.round(pull*100)+'%',bow.x-10,bow.y-78);
-    }
-  }
-  // 飛行中的箭
-  if(game.flying){
-    const f=game.flying;
-    drawArrow(ctx,f.x,f.y,Math.atan2(f.vy,f.vx),52);
-  }
-  // 風向旗（靶旁）
-  const flagX=t.x,flagY=t.y-t.r-26,flap=Math.sin(performance.now()/160)*3;
-  ctx.strokeStyle='#6b4a2a';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(flagX,flagY+22);ctx.lineTo(flagX,flagY-14);ctx.stroke();
-  const dir=game.wind>=0?1:-1,len=14+Math.abs(game.wind)*4;
-  ctx.fillStyle='#d53a3a';ctx.beginPath();
-  ctx.moveTo(flagX,flagY-14);ctx.lineTo(flagX+dir*len,flagY-8+flap);ctx.lineTo(flagX,flagY-2);ctx.closePath();ctx.fill();
-  // 得分彈出
-  if(game.popup&&performance.now()<game.popup.until){
-    ctx.fillStyle=night?'#ffd94d':'#9a3b26';ctx.font='900 34px sans-serif';ctx.textAlign='center';
-    ctx.fillText(game.popup.text,t.x,t.y-t.r-44);ctx.textAlign='left';
-  }
-  if(game.over){
-    ctx.fillStyle='rgba(20,12,6,.45)';ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#fff8ec';ctx.font='900 30px sans-serif';ctx.textAlign='center';
-    ctx.fillText('總分 '+game.scores.reduce((a,b)=>a+b,0)+' / 100',W/2,H/2-8);
-    ctx.font='16px sans-serif';ctx.fillText('按下方「重新開始」再來一局',W/2,H/2+24);
-    ctx.textAlign='left';
-  }
+function archeryGameLoop(){
+ if(mgState!=='PLAYING')return;
+ mgSpawnTimer++;
+ if(mgSpawnTimer>=Math.max(70,110-Math.floor(mgScore*0.3))){mgSpawnTarget();mgSpawnTimer=0;}
+ mgTargets.forEach(t=>{t.x+=t.vx;t.y+=t.vy;if(t.y<60||t.y>480)t.vy*=-1;});
+ mgTargets=mgTargets.filter(t=>t.x>=-80);
+ mgArrows.forEach(a=>{a.x+=a.vx;a.y+=a.vy;a.vy+=0.04;});
+ mgArrows=mgArrows.filter(a=>a.x<=1010&&a.y<=590&&a.x>=-50&&a.y>=-50);
+ for(let i=mgArrows.length-1;i>=0;i--){let hit=false;
+  for(let j=mgTargets.length-1;j>=0;j--){const t=mgTargets[j];
+   if(Math.hypot(mgArrows[i].x-t.x,mgArrows[i].y-t.y)<t.type.radius+10){
+    mgScore+=t.type.score;$('mg-score').textContent=mgScore;
+    mgTargets.splice(j,1);hit=true;break;}}
+  if(hit)mgArrows.splice(i,1);}
+ drawArcheryGame();requestAnimationFrame(archeryGameLoop);
 }
-
+function drawArcheryGame(){
+ const canvas=$('archeryCanvas'),ctx=canvas.getContext('2d');
+ ctx.clearRect(0,0,960,540);
+ ctx.fillStyle='#064e3b';ctx.beginPath();ctx.moveTo(0,540);ctx.lineTo(0,420);
+ ctx.quadraticCurveTo(320,340,960,440);ctx.lineTo(960,540);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#d97706';ctx.beginPath();ctx.arc(mgArcher.x,mgArcher.y,18,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#b45309';ctx.fillRect(92,282,16,35);
+ if(mgDragging&&mgDragCur){
+  const dx=mgArcher.x-mgDragCur.x,dy=mgArcher.y-mgDragCur.y;
+  const power=Math.min(Math.hypot(dx,dy),150);
+  if(power>15){const a=Math.atan2(dy,dx);
+   let x=mgArcher.x,y=mgArcher.y,vx=Math.cos(a)*power*0.12,vy=Math.sin(a)*power*0.12;
+   ctx.strokeStyle='rgba(251,191,36,0.8)';ctx.lineWidth=3;ctx.setLineDash([6,6]);
+   ctx.beginPath();ctx.moveTo(x,y);
+   for(let k=0;k<35;k++){x+=vx;y+=vy;vy+=0.04;ctx.lineTo(x,y);}
+   ctx.stroke();ctx.setLineDash([]);}}
+ mgTargets.forEach(t=>{ctx.save();ctx.translate(t.x,t.y);
+  ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();
+  ctx.arc(0,t.type.radius*0.8,t.type.radius*0.7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=t.type.color;ctx.beginPath();ctx.arc(0,0,t.type.radius,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+  ctx.font=(t.type.radius*1.25)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(t.type.icon,0,3);
+  ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';
+  ctx.fillText('+'+t.type.score,0,-t.type.radius-10);ctx.restore();});
+ mgArrows.forEach(a=>{ctx.save();ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(a.vy,a.vx));
+  ctx.fillStyle='#cbd5e1';ctx.fillRect(-15,-2,25,4);
+  ctx.fillStyle='#e11d48';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(16,-4);ctx.lineTo(16,4);
+  ctx.closePath();ctx.fill();ctx.restore();});
+}
 
 /* ---------- 熱詞快選（依族名）＋地圖點選 ---------- */
 const TRIBES=['阿美族','排灣族','泰雅族','布農族','卑南族','魯凱族','鄒族','賽夏族','達悟族','邵族','噶瑪蘭族','太魯閣族','撒奇萊雅族','賽德克族','拉阿魯哇族','卡那卡那富族','西拉雅族'];
