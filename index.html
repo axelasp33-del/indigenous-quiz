@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>原住民知識題庫</title>
+<title>原住民知識問答大挑戰 - 考試測驗系統</title>
 <style>
 :root{
-  --bg:#f6f1e7; --surface:#fffdf8; --surface2:#efe6d4; --text:#2b2118; --muted:#7a6a58;
-  --accent:#9a3b26; --accent2:#c96f2e; --gold:#d9a441; --green:#2e7d4f; --red:#b3261e;
-  --border:#e0d3ba; --shadow:0 2px 10px rgba(80,55,20,.12); --radius:14px;
+  --bg:#f8fafc; --surface:#ffffff; --surface2:#fff7ed; --text:#1e293b; --muted:#64748b;
+  --accent:#ea580c; --accent2:#f97316; --gold:#f59e0b; --green:#16a34a; --red:#dc2626;
+  --border:#e2e8f0; --shadow:0 2px 12px rgba(15,23,42,.07); --radius:16px;
 }
 body.night{
   --bg:#171310; --surface:#221c17; --surface2:#2c241c; --text:#f0e6d6; --muted:#b3a48d;
@@ -23,17 +23,17 @@ input,select,textarea{max-width:100%}
 #catSelect{flex:1 1 170px;min-width:0}
 body.fs-s{font-size:.88rem} body.fs-m{font-size:1rem} body.fs-l{font-size:1.13rem} body.fs-xl{font-size:1.28rem}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
-header{background:linear-gradient(135deg,#7c2d1e,#9a3b26 55%,#c96f2e);color:#fff8ec;padding:.9rem 1rem .7rem;box-shadow:var(--shadow)}
-body.night header{background:linear-gradient(135deg,#3a1d14,#5a2a1a 55%,#7c4a22)}
+header{background:#fff;color:var(--text);padding:.9rem 1rem .7rem;border-bottom:1px solid var(--border)}
+body.night header{background:var(--surface)}
 .header-in{max-width:min(1080px,100%);margin:0 auto;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
 h1{margin:0;font-size:clamp(1.25rem,5vw,1.9rem);letter-spacing:.06em;white-space:nowrap}
 .subtitle{opacity:.88;font-size:.85em;white-space:nowrap}
 .account{margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.account .who{font-weight:700;background:rgba(255,255,255,.16);padding:.25rem .7rem;border-radius:999px;white-space:nowrap}
-nav{background:var(--surface);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:20}
+.account .who{font-weight:700;background:var(--surface2);color:var(--accent);padding:.25rem .7rem;border-radius:999px;white-space:nowrap}
+nav{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;box-shadow:0 4px 14px rgba(15,23,42,.05)}
 .nav-in{max-width:min(1080px,100%);margin:0 auto;display:flex;padding:0 .25rem}
 .nav-in button{flex:1 1 0;min-width:0;white-space:normal;word-break:keep-all;border:none;border-bottom:3px solid transparent;background:transparent;color:var(--muted);padding:.6rem .1rem .5rem;border-radius:10px 10px 0 0;cursor:pointer;font-size:min(.95em,3.4vw);line-height:1.35;text-align:center;font-family:inherit}
-.nav-in button.active{background:var(--surface2);border-bottom-color:var(--accent);color:var(--accent);font-weight:700}
+.nav-in button.active{background:transparent;border-bottom-color:var(--accent);color:var(--accent);font-weight:800}
 #wrongBadge{display:block;font-size:.8em;line-height:1.2}
 main{max-width:min(1080px,100%);margin:0 auto;padding:1rem .8rem 3rem}
 section.panel{display:none} section.panel.active{display:block}
@@ -145,9 +145,12 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 <body>
 <header>
   <div class="header-in">
-    <div>
-      <h1>🏹 原住民知識題庫</h1>
-      <div class="subtitle">族群文化・祭儀・藥用植物・山林智慧</div>
+    <div style="display:flex;align-items:center;gap:.75rem;min-width:0">
+      <div aria-hidden="true" style="flex:0 0 auto;width:3rem;height:3rem;border-radius:14px;background:linear-gradient(135deg,#f97316,#ea580c);display:flex;align-items:center;justify-content:center;font-size:1.55rem;box-shadow:0 6px 16px rgba(234,88,12,.35)">🎓</div>
+      <div style="min-width:0">
+        <h1>原住民知識問答大挑戰</h1>
+        <div class="subtitle">考試測驗系統・族群文化・祭儀・藥用植物</div>
+      </div>
     </div>
     <div class="account">
       <span class="who" id="whoLabel">訪客練習中</span>
@@ -170,15 +173,15 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 <!-- 自主練習 -->
 <section class="panel active" id="panel-practice">
   <div class="stats">
-    <div class="stat"><b id="stTotal">0</b><span>已作答</span></div>
-    <div class="stat good"><b id="stCorrect">0</b><span>答對</span></div>
-    <div class="stat bad"><b id="stWrong">0</b><span>答錯</span></div>
+    <div class="stat"><b id="stTotal">0</b><span>已作答題數</span></div>
+    <div class="stat good"><b id="stCorrect">0</b><span>答對題數</span></div>
+    <div class="stat bad"><b id="stWrong">0</b><span>答錯題數</span></div>
     <div class="stat rate"><b id="stRate">—</b><span>正確率</span></div>
     <div class="stat"><b id="stFav">0</b><span>收藏</span></div>
   </div>
   <div class="card">
     <div class="row">
-      <label for="catSelect"><b>分類</b></label>
+      <label for="catSelect"><b>章節區段：</b></label>
       <select id="catSelect"></select>
       <span class="spacer"></span>
       <label for="jumpInput">跳至第</label>
@@ -368,7 +371,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
     <div class="map-legend"><button type="button" data-tribe="泰雅族"><span class="dot" style="background:#9a3b26"></span><b>泰雅族</b><br><span class="muted">新竹、桃園、宜蘭、臺中、南投山區</span></button><button type="button" data-tribe="賽夏族"><span class="dot" style="background:#c96f2e"></span><b>賽夏族</b><br><span class="muted">苗栗、新竹山區</span></button><button type="button" data-tribe="邵族"><span class="dot" style="background:#d9a441"></span><b>邵族</b><br><span class="muted">南投日月潭</span></button><button type="button" data-tribe="布農族"><span class="dot" style="background:#2e7d4f"></span><b>布農族</b><br><span class="muted">南投、高雄、花蓮、臺東中央山脈</span></button><button type="button" data-tribe="鄒族"><span class="dot" style="background:#7c4a22"></span><b>鄒族</b><br><span class="muted">嘉義阿里山</span></button><button type="button" data-tribe="拉阿魯哇族"><span class="dot" style="background:#b3261e"></span><b>拉阿魯哇族</b><br><span class="muted">高雄桃源區</span></button><button type="button" data-tribe="卡那卡那富族"><span class="dot" style="background:#e08a5a"></span><b>卡那卡那富族</b><br><span class="muted">高雄那瑪夏區</span></button><button type="button" data-tribe="魯凱族"><span class="dot" style="background:#5a2a1a"></span><b>魯凱族</b><br><span class="muted">屏東、高雄、臺東山區</span></button><button type="button" data-tribe="排灣族"><span class="dot" style="background:#8a3324"></span><b>排灣族</b><br><span class="muted">屏東、臺東山區</span></button><button type="button" data-tribe="卑南族"><span class="dot" style="background:#38618c"></span><b>卑南族</b><br><span class="muted">臺東平原</span></button><button type="button" data-tribe="阿美族"><span class="dot" style="background:#2a7f9e"></span><b>阿美族</b><br><span class="muted">花蓮、臺東海岸平原</span></button><button type="button" data-tribe="噶瑪蘭族"><span class="dot" style="background:#4f772d"></span><b>噶瑪蘭族</b><br><span class="muted">宜蘭、花蓮新社</span></button><button type="button" data-tribe="太魯閣族"><span class="dot" style="background:#6a4c93"></span><b>太魯閣族</b><br><span class="muted">花蓮秀林、萬榮、卓溪</span></button><button type="button" data-tribe="撒奇萊雅族"><span class="dot" style="background:#bc6c25"></span><b>撒奇萊雅族</b><br><span class="muted">花蓮市周邊</span></button><button type="button" data-tribe="賽德克族"><span class="dot" style="background:#606c38"></span><b>賽德克族</b><br><span class="muted">南投仁愛、花蓮</span></button><button type="button" data-tribe="達悟族"><span class="dot" style="background:#1d3557"></span><b>達悟族</b><br><span class="muted">臺東蘭嶼</span></button><button type="button" data-tribe="西拉雅族"><span class="dot" style="background:#d62828"></span><b>西拉雅族</b><br><span class="muted">臺南、嘉義、高雄平原・2026-07-30核定第17族</span></button></div>
   </div>
 </section>
-<footer>© 2026 Jimmy@Tony 版權所有<br>原住民知識題庫・未經授權請勿轉載</footer>
+<footer>© 2026 Jimmy@Tony 版權所有<br>原住民知識問答大挑戰・未經授權請勿轉載</footer>
 
 <div class="modal-bg" id="loginModal">
   <div class="modal">
