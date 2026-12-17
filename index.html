@@ -139,10 +139,26 @@ textarea{width:100%;min-height:4.5em}
 .exam-opt input{width:1.15em;height:1.15em;margin-top:.15em;flex:0 0 auto}
 .google-btn{display:inline-block;margin:.45rem 0 0;text-decoration:none}
 .dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:baseline}
+body.gate nav,body.gate main,body.gate #tribeMap,body.gate footer{visibility:hidden}
+.load-status{font-size:.85em;color:var(--muted);margin:.35rem 0 0}
+/* 射箭遊戲全螢幕（原生 Fullscreen + iPhone CSS 全螢幕備援） */
+body.game-lock{overflow:hidden}
+#panel-game.game-fullscreen{position:fixed;inset:0;z-index:80;background:#0f172a;padding:.5rem;overflow:hidden}
+#panel-game.game-fullscreen #gameShell{height:100%;display:flex;flex-direction:column;padding:.7rem!important;border-radius:1rem!important}
+#panel-game.game-fullscreen #gameStage{flex:1 1 auto;min-height:0;aspect-ratio:auto!important;margin-top:.6rem!important}
+#panel-game:fullscreen{background:#0f172a;padding:.5rem}
+#panel-game:fullscreen #gameShell{height:100%;display:flex;flex-direction:column}
+#panel-game:fullscreen #gameStage{flex:1 1 auto;min-height:0;aspect-ratio:auto!important}
+/* 族群知識卡 */
+.tribe-modal{max-width:560px;max-height:88dvh;overflow:auto}
+.tribe-modal h2{margin:.1rem 0 .2rem}
+.tribe-modal .area{color:var(--accent);font-weight:700;margin:0 0 .6rem}
+.tribe-modal ul{margin:.4rem 0 .8rem;padding-left:1.3rem;line-height:1.75}
+.tribe-modal li{margin:.35rem 0}
 footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.92em}
 </style>
 </head>
-<body>
+<body class="gate">
 <header>
   <div class="header-in">
     <div style="display:flex;align-items:center;gap:.75rem;min-width:0">
@@ -164,7 +180,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
   <button data-tab="exam">隨機<br>模擬考</button>
   <button data-tab="wrong">錯題<br>複習<span id="wrongBadge"></span></button>
   <button data-tab="search">即時<br>詳解搜尋</button>
-  <button data-tab="game">輕鬆<br>小遊戲</button>
+  <button data-tab="game" aria-label="射箭遊戲（全螢幕）">🏹 射箭<br>遊戲</button>
   <button data-tab="settings">設定</button>
   <button data-tab="admin" id="adminTabBtn" style="display:none">站長<br>後台</button>
 </div></nav>
@@ -191,7 +207,8 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
     </div>
     <div class="hotwords" id="hotWords" aria-label="熱詞快選（依族名）"></div>
     <div class="progress"><div id="practiceProgress" style="width:0%"></div></div>
-    <div id="practiceBody"><p class="muted">題庫載入中…</p></div>
+    <div class="load-status" id="loadStatus"></div>
+    <div id="practiceBody"><p class="muted">登入或訪客進入後載入題目…</p></div>
     <div class="hint" id="practiceHint"></div>
     <div class="row" style="margin-top:.4rem">
       <button class="btn ghost" id="prevBtn">← 上一題</button>
@@ -268,12 +285,12 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 
 <!-- 輕鬆小遊戲（原版 resilient-pony 移植） -->
 <section class="panel" id="panel-game">
- <div style="background:#0f172a;padding:1.2rem;border-radius:1.5rem;border:1px solid #334155;color:#fff">
+ <div id="gameShell" style="background:#0f172a;padding:1.2rem;border-radius:1.5rem;border:1px solid #334155;color:#fff">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:rgba(30,41,59,.85);padding:.7rem 1rem;border-radius:1rem;border:1px solid #334155;flex-wrap:wrap">
    <div style="display:flex;align-items:center;gap:.7rem">
-    <div style="width:2.5rem;height:2.5rem;border-radius:.7rem;background:#ea580c;display:flex;align-items:center;justify-content:center;font-size:1.2rem">🎯</div>
+    <div style="width:2.5rem;height:2.5rem;border-radius:.7rem;background:#ea580c;display:flex;align-items:center;justify-content:center;font-size:1.35rem">🏹</div>
     <div><div style="font-weight:800">原住民神射手大挑戰</div>
-    <div style="font-size:.72rem;color:#94a3b8">拖曳拉弓，獵取山林野獸！按 ESC 鍵可隨時返回題庫。</div></div>
+    <div style="font-size:.72rem;color:#94a3b8">全螢幕狩獵：拖曳拉弓放箭。按「離開遊戲」或 ESC 返回題庫。</div></div>
    </div>
    <div style="display:flex;gap:.5rem;align-items:center">
     <div style="background:rgba(15,23,42,.8);padding:.35rem .7rem;border-radius:.7rem;border:1px solid #334155;text-align:center"><span style="color:#94a3b8;font-size:.6rem;display:block">時間</span><b id="mg-timer" style="color:#fb923c;font-family:monospace">02:00</b></div>
@@ -281,7 +298,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
     <button type="button" onclick="exitMiniGame()" style="background:#334155;color:#fff;border:0;padding:.55rem .8rem;border-radius:.7rem;font-size:.75rem;font-weight:700;cursor:pointer">離開遊戲 (ESC)</button>
    </div>
   </div>
-  <div style="position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(to bottom,#0c4a6e,#022c22,#064e3b);border-radius:1rem;overflow:hidden;border:1px solid #334155;margin-top:1rem">
+  <div id="gameStage" style="position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(to bottom,#0c4a6e,#022c22,#064e3b);border-radius:1rem;overflow:hidden;border:1px solid #334155;margin-top:1rem">
    <canvas id="archeryCanvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:crosshair;touch-action:none"></canvas>
    <div id="mg-screen-start" style="position:absolute;inset:0;background:rgba(2,6,23,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.2rem;text-align:center;z-index:2">
     <div style="font-size:2.2rem">🏹</div>
@@ -380,7 +397,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 
 <section class="card" id="tribeMap" style="max-width:960px;margin:0 auto 1rem">
   <h2 style="margin-top:0">🗺️ 臺灣原住民族分佈地圖</h2>
-  <p class="muted">官方認定17族主要分佈（西拉雅族2026-07-30核定為第17族，出處：中央社／原民會）地圖輪廓依臺灣縣市 GeoJSON 繪製，族群位置依主要分佈地區核對。點族名直接在自主練習篩選該族題目。</p>
+  <p class="muted">官方認定17族主要分佈（西拉雅族2026-07-30核定為第17族，出處：中央社／原民會）地圖輪廓依臺灣縣市 GeoJSON 繪製，族群位置依主要分佈地區核對。點族名（地圖、圖例或熱詞）直接顯示該族的知識與常識，不跳題目。</p>
   <div class="map-wrap">
     <svg class="map-svg" viewBox="0 0 360 470" role="img" aria-label="臺灣原住民族分佈示意圖">
       <path d="M271.5,24.9L275.3,26.9L274.4,30.1L279.3,35.4L277.4,37.4L282.8,41.1L280.8,43.9L285.7,48.5L277.4,51.5L278.3,57.4L271.8,56.9L266.2,53.6L265.0,49.8L260.7,51.0L259.6,48.0L262.9,43.2L259.8,39.6L254.9,38.3L256.1,35.2L262.1,30.2L271.5,24.9ZM226.3,36.9L236.8,43.1L243.5,44.3L247.1,49.5L241.3,54.8L233.5,55.5L233.4,65.9L237.6,68.3L236.5,72.4L241.1,74.0L247.2,73.3L253.5,80.1L249.5,83.5L253.5,90.5L258.5,94.9L253.5,96.4L250.0,103.7L245.8,105.5L239.9,104.6L237.8,95.7L229.3,92.3L230.0,84.6L220.4,78.5L213.9,77.5L205.3,72.9L204.8,67.9L189.6,64.4L186.0,59.4L177.7,60.2L184.1,50.8L187.8,47.4L196.6,43.4L208.3,41.1L214.7,38.0L226.3,36.9ZM103.5,141.6L103.4,141.8L103.3,141.8L103.2,141.8L103.5,141.6ZM118.0,125.3L132.7,136.3L141.9,140.4L148.2,141.6L152.7,144.9L165.3,144.5L167.1,138.7L181.5,140.2L187.9,144.2L191.8,140.7L195.3,141.1L203.0,135.8L206.6,135.7L214.2,131.1L216.9,132.8L222.4,126.8L231.7,125.2L234.2,130.9L240.9,134.7L248.8,133.0L253.7,135.1L250.9,140.8L243.2,145.6L242.9,148.3L236.0,153.6L226.3,152.6L222.2,150.8L219.7,153.8L210.8,154.7L207.3,153.3L202.1,157.1L196.7,157.1L188.5,162.5L182.7,162.2L178.7,167.0L171.7,166.2L167.1,168.6L153.1,167.8L151.9,173.3L139.3,182.5L127.3,181.0L118.7,178.2L116.5,169.4L106.9,168.1L103.0,165.8L98.9,157.8L95.8,157.0L92.8,154.8L98.6,147.2L97.8,144.3L105.6,142.6L108.8,135.3L118.0,125.3ZM123.3,284.0L120.5,290.3L116.3,293.0L109.4,302.5L90.7,314.8L84.4,324.3L78.6,323.9L73.9,328.0L61.7,326.0L58.6,327.0L47.8,323.7L44.9,324.9L41.9,316.2L22.2,304.4L25.8,295.4L32.7,274.8L35.6,269.0L46.6,275.5L51.2,275.3L59.7,267.6L73.8,261.0L87.4,259.6L91.7,260.6L99.8,265.9L99.4,268.6L104.1,270.8L101.9,272.5L103.2,280.5L101.3,282.1L111.1,285.0L123.3,284.0ZM300.7,31.3L307.5,32.5L307.9,32.5L311.4,34.6L310.5,37.3L303.7,38.1L306.5,42.8L299.2,45.2L286.8,39.6L283.8,33.5L295.9,29.3L300.7,31.3ZM236.0,153.6L235.5,156.8L227.9,159.7L226.6,165.2L233.5,167.8L231.9,172.4L227.2,175.1L222.7,184.5L224.9,186.6L224.9,195.0L213.7,213.1L218.1,215.7L219.3,220.7L216.5,232.1L214.3,235.2L205.7,236.9L202.1,246.1L191.8,245.8L186.4,251.6L187.6,254.5L182.4,256.6L181.2,253.0L173.0,252.1L152.4,251.2L148.6,242.5L151.0,236.7L141.2,233.4L136.0,233.6L134.2,231.7L126.5,233.8L119.2,231.1L121.5,226.3L121.2,218.8L123.4,216.4L121.0,210.7L125.7,209.6L126.6,206.3L121.0,206.2L117.6,203.2L119.9,196.4L119.8,189.0L122.1,187.5L120.5,182.8L127.3,181.0L139.3,182.5L151.9,173.3L153.1,167.8L167.1,168.6L171.7,166.2L178.7,167.0L182.7,162.2L188.5,162.5L196.7,157.1L202.1,157.1L207.3,153.3L210.8,154.7L219.7,153.8L222.2,150.8L226.3,152.6L236.0,153.6ZM322.9,113.0L320.9,113.9L320.8,113.9L318.0,114.8L319.2,119.6L310.7,126.5L306.1,139.1L306.5,141.8L295.7,139.9L282.1,134.8L283.5,138.6L277.4,139.8L278.5,141.9L269.9,139.1L260.3,137.9L253.7,135.1L248.8,133.0L240.9,134.7L234.2,130.9L231.7,125.2L236.6,119.6L245.5,113.6L245.8,105.5L250.0,103.7L253.5,96.4L258.5,94.9L267.1,93.0L277.6,87.9L277.2,81.1L282.7,77.4L292.7,75.7L300.0,71.0L304.2,71.0L308.3,66.6L319.7,62.0L318.5,57.4L329.9,54.9L338.0,54.5L337.9,54.5L337.8,54.6L334.0,55.8L330.8,57.4L330.4,58.1L330.4,58.3L330.3,58.3L328.6,59.0L328.0,59.4L328.0,59.5L328.0,59.8L328.0,59.9L328.0,60.0L324.8,62.9L324.8,63.0L324.7,63.1L324.5,63.2L324.4,63.2L320.3,66.2L320.3,66.2L320.3,66.3L320.1,66.3L319.9,66.4L319.8,66.4L319.6,66.4L319.0,67.1L318.9,67.2L318.9,67.3L318.8,67.3L316.2,70.2L313.8,80.7L317.5,96.5L320.8,102.7L324.6,104.4L322.9,113.0ZM86.4,246.9L90.5,246.1L98.2,249.4L97.5,254.0L93.8,253.1L88.1,255.9L81.3,253.0L80.0,248.7L86.4,246.9ZM222.4,126.8L216.9,132.8L214.2,131.1L206.6,135.7L203.0,135.8L195.3,141.1L191.8,140.7L187.9,144.2L181.5,140.2L167.1,138.7L165.3,144.5L152.7,144.9L148.2,141.6L141.9,140.4L132.7,136.3L118.0,125.3L124.6,120.3L124.6,120.2L134.6,103.7L139.6,102.7L144.9,96.4L150.5,95.5L157.1,90.8L160.1,86.8L164.8,86.1L169.3,89.8L175.8,90.0L174.2,93.4L193.2,106.1L190.0,110.2L192.8,113.6L191.7,117.4L203.7,116.0L206.8,117.1L215.5,115.7L215.7,117.8L222.9,123.4L222.4,126.8ZM44.9,324.9L47.8,323.7L58.6,327.0L61.7,326.0L73.9,328.0L78.6,323.9L84.4,324.3L90.7,314.8L109.4,302.5L116.3,293.0L120.5,290.3L123.3,284.0L121.2,279.1L122.4,274.9L131.1,276.0L131.5,274.2L151.4,264.7L155.3,258.5L163.7,254.1L173.0,252.1L181.2,253.0L182.4,256.6L184.3,259.4L177.8,266.3L186.4,270.4L184.6,274.6L177.2,276.6L165.5,283.4L165.5,289.5L159.7,293.6L161.2,301.7L157.1,312.3L151.4,317.7L150.8,321.2L153.6,328.2L157.1,329.4L157.8,333.9L150.3,331.4L144.2,334.7L135.5,329.3L131.3,329.2L126.8,332.1L121.5,328.5L114.2,330.8L107.8,335.2L93.8,334.8L90.5,345.3L90.9,350.2L87.9,357.0L87.6,364.2L89.5,367.3L85.6,376.0L85.6,381.7L81.8,381.4L67.2,372.6L58.1,363.1L57.4,357.8L61.0,353.9L47.6,334.0L44.9,324.9ZM169.1,71.5L183.2,77.9L184.3,83.9L178.6,81.1L171.2,85.6L169.3,89.8L164.8,86.1L160.1,86.8L166.5,71.7L169.1,71.5ZM177.7,60.2L186.0,59.4L189.6,64.4L204.8,67.9L205.3,72.9L213.9,77.5L220.4,78.5L230.0,84.6L229.3,92.3L237.8,95.7L239.9,104.6L245.8,105.5L245.5,113.6L236.6,119.6L231.7,125.2L222.4,126.8L222.9,123.4L215.7,117.8L215.5,115.7L206.8,117.1L203.7,116.0L191.7,117.4L192.8,113.6L190.0,110.2L193.2,106.1L174.2,93.4L175.8,90.0L169.3,89.8L171.2,85.6L178.6,81.1L184.3,83.9L183.2,77.9L169.1,71.5L174.7,62.5L177.7,60.2ZM121.0,210.7L106.4,208.8L99.9,209.0L86.0,205.0L66.8,206.3L55.9,203.4L59.7,200.4L59.9,200.2L59.9,200.1L60.9,200.1L63.3,199.2L68.6,191.2L66.3,190.4L70.2,184.5L73.4,184.0L79.1,172.4L87.2,171.1L87.8,167.0L78.5,170.6L88.2,162.1L92.2,161.8L95.8,157.0L98.9,157.8L103.0,165.8L106.9,168.1L116.5,169.4L118.7,178.2L127.3,181.0L120.5,182.8L122.1,187.5L119.8,189.0L119.9,196.4L117.6,203.2L121.0,206.2L126.6,206.3L125.7,209.6L121.0,210.7ZM258.5,94.9L253.5,90.5L249.5,83.5L253.5,80.1L247.2,73.3L241.1,74.0L236.5,72.4L237.6,68.3L233.4,65.9L233.5,55.5L241.3,54.8L247.1,49.5L243.5,44.3L236.8,43.1L226.3,36.9L240.1,34.3L247.5,30.4L247.4,27.6L253.2,20.2L263.4,14.3L263.4,14.2L267.6,13.1L267.8,13.1L267.8,13.1L268.0,13.2L268.3,13.3L268.3,13.4L275.3,13.7L282.8,17.6L284.0,21.4L290.9,25.8L291.0,25.8L293.9,24.6L293.9,24.5L294.0,24.2L294.1,24.2L294.1,24.2L294.7,24.2L293.6,25.8L293.3,26.1L295.8,29.3L283.2,33.6L288.0,40.4L301.9,45.4L305.8,44.1L303.5,37.9L310.6,37.1L311.4,34.6L318.2,35.7L320.6,36.0L320.9,35.8L323.1,36.0L330.6,36.5L330.2,39.8L329.9,40.3L332.1,43.8L331.9,47.1L336.0,49.4L344.2,50.3L344.4,50.2L344.7,50.8L344.7,50.9L342.2,52.6L341.3,53.0L341.0,53.4L338.0,54.5L329.9,54.9L318.5,57.4L319.7,62.0L308.3,66.6L304.2,71.0L300.0,71.0L292.7,75.7L282.7,77.4L277.2,81.1L277.6,87.9L267.1,93.0L258.5,94.9ZM123.3,284.0L111.1,285.0L101.3,282.1L103.2,280.5L101.9,272.5L104.1,270.8L99.4,268.6L99.8,265.9L91.7,260.6L87.4,259.6L73.8,261.0L59.7,267.6L51.2,275.3L46.6,275.5L35.6,269.0L42.0,263.4L38.4,254.9L42.1,248.7L36.6,249.6L36.1,245.6L40.1,245.4L52.8,247.6L56.7,246.2L56.1,242.5L60.5,244.2L66.6,238.4L74.5,235.8L82.2,231.6L85.5,232.6L96.4,230.4L101.9,234.1L109.1,236.7L122.4,236.4L127.4,238.8L136.5,238.3L136.0,233.6L141.2,233.4L151.0,236.7L148.6,242.5L152.4,251.2L173.0,252.1L163.7,254.1L155.3,258.5L151.4,264.7L131.5,274.2L131.1,276.0L122.4,274.9L121.2,279.1L123.3,284.0ZM75.0,401.9L75.5,399.1L79.9,398.3L75.0,401.9ZM131.7,436.8L133.2,432.2L128.6,416.9L122.8,410.9L121.5,404.7L109.3,393.8L90.4,385.8L85.6,381.7L85.6,376.0L89.5,367.3L87.6,364.2L87.9,357.0L90.9,350.2L90.5,345.3L93.8,334.8L107.8,335.2L114.2,330.8L121.5,328.5L126.8,332.1L131.3,329.2L135.5,329.3L144.2,334.7L150.3,331.4L157.8,333.9L158.4,337.3L164.1,339.6L162.7,347.5L160.1,350.5L155.6,350.4L146.6,353.8L140.9,361.7L137.3,371.9L141.4,379.3L139.5,382.9L144.9,388.2L140.0,391.4L138.3,395.6L144.8,399.0L143.5,405.1L146.6,408.8L157.8,413.4L163.0,411.8L162.5,424.0L163.7,439.4L154.5,446.1L154.0,450.4L157.8,457.2L150.9,452.5L140.1,449.5L134.8,454.4L133.4,447.2L128.9,439.6L131.7,436.8ZM26.1,249.4L20.4,251.7L19.4,255.4L15.8,252.6L28.8,245.2L26.1,249.4ZM136.0,233.6L136.5,238.3L127.4,238.8L122.4,236.4L109.1,236.7L101.9,234.1L96.4,230.4L85.5,232.6L82.2,231.6L74.5,235.8L66.6,238.4L60.5,244.2L56.1,242.5L56.7,246.2L52.8,247.6L40.1,245.4L38.4,232.5L40.7,227.4L46.1,221.6L44.0,221.0L44.0,214.4L46.4,209.2L43.1,210.0L53.6,202.9L55.9,203.4L66.8,206.3L86.0,205.0L99.9,209.0L106.4,208.8L121.0,210.7L123.4,216.4L121.2,218.8L121.5,226.3L119.2,231.1L126.5,233.8L134.2,231.7L136.0,233.6ZM184.6,274.6L186.4,270.4L177.8,266.3L184.3,259.4L182.4,256.6L187.6,254.5L186.4,251.6L191.8,245.8L202.1,246.1L205.7,236.9L214.3,235.2L216.5,232.1L219.3,220.7L218.1,215.7L213.7,213.1L224.9,195.0L224.9,186.6L222.7,184.5L227.2,175.1L231.9,172.4L233.5,167.8L226.6,165.2L227.9,159.7L235.5,156.8L236.0,153.6L242.9,148.3L243.2,145.6L250.9,140.8L253.7,135.1L260.3,137.9L269.9,139.1L278.5,141.9L277.4,139.8L283.5,138.6L282.1,134.8L295.7,139.9L306.5,141.8L299.9,150.1L288.5,157.3L287.6,166.2L281.1,171.9L281.0,175.3L285.8,181.4L279.1,188.6L279.9,191.1L277.8,200.8L273.7,208.7L272.6,216.4L270.1,219.6L265.8,238.3L263.6,241.1L263.3,249.3L263.3,249.1L263.7,249.1L263.7,249.3L263.8,249.3L261.1,256.6L252.6,256.2L245.3,263.0L249.1,266.4L241.8,274.1L234.8,289.7L232.1,292.2L232.6,296.8L224.6,300.6L221.8,296.8L214.6,294.2L211.2,287.1L203.0,287.1L201.2,284.6L192.8,282.9L186.4,274.2L184.6,274.6ZM222.3,326.4L222.5,326.0L222.7,325.8L222.8,325.7L222.3,326.4ZM211.4,336.1L211.3,336.1L211.3,336.1L211.4,336.1ZM262.4,360.2L262.6,360.2L255.8,356.2L260.3,355.2L263.6,356.6L263.9,356.9L263.6,357.1L262.9,357.9L263.1,358.4L262.4,360.2ZM248.5,284.0L248.3,284.2L248.3,284.2L245.1,286.2L245.5,296.4L248.5,297.3L245.7,298.6L245.5,298.6L244.4,298.8L243.9,299.2L243.8,299.3L242.7,300.7L242.7,300.8L242.7,300.9L242.5,300.9L238.5,302.2L238.5,302.6L230.9,316.8L224.5,323.7L222.8,325.7L222.7,325.8L222.5,326.1L222.4,326.3L222.3,326.4L217.9,331.1L211.0,333.2L211.3,336.1L211.3,336.1L211.4,336.1L211.7,340.8L206.8,345.9L199.6,350.7L186.1,356.6L181.3,367.3L177.0,370.2L171.1,384.6L162.7,400.3L163.0,411.8L157.8,413.4L146.6,408.8L143.5,405.1L144.8,399.0L138.3,395.6L140.0,391.4L144.9,388.2L139.5,382.9L141.4,379.3L137.3,371.9L140.9,361.7L146.6,353.8L155.6,350.4L160.1,350.5L162.7,347.5L164.1,339.6L158.4,337.3L157.8,333.9L157.1,329.4L153.6,328.2L150.8,321.2L151.4,317.7L157.1,312.3L161.2,301.7L159.7,293.6L165.5,289.5L165.5,283.4L177.2,276.6L184.6,274.6L186.4,274.2L192.8,282.9L201.2,284.6L203.0,287.1L211.2,287.1L214.6,294.2L221.8,296.8L224.6,300.6L232.6,296.8L232.1,292.2L234.8,289.7L241.8,274.1L249.1,266.4L245.3,263.0L252.6,256.2L261.1,256.6L257.5,263.2L255.8,271.8L250.6,275.8L248.5,284.0ZM263.5,433.2L263.6,433.3L273.0,432.9L273.2,434.9L273.2,435.0L272.7,436.5L272.7,436.6L278.3,441.3L278.3,441.4L278.3,441.5L278.3,441.6L276.7,443.7L269.0,440.7L268.9,440.7L268.1,440.8L268.0,440.8L263.3,437.6L263.5,433.2Z" fill="var(--surface2)" stroke="var(--accent2)" stroke-width="1.2" stroke-linejoin="round"/>
@@ -392,6 +409,15 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 </section>
 <footer>© 2026 Jimmy@Tony 版權所有<br>原住民知識問答大挑戰・未經授權請勿轉載</footer>
 
+<div class="modal-bg" id="tribeModal" role="dialog" aria-modal="true" aria-labelledby="tribeModalTitle">
+  <div class="modal tribe-modal">
+    <div class="row"><h2 id="tribeModalTitle">族群知識</h2><span class="spacer"></span>
+    <button class="btn ghost small" id="tribeModalClose" type="button">關閉 ✕</button></div>
+    <p class="area" id="tribeModalArea"></p>
+    <ul id="tribeModalBody"></ul>
+    <p class="muted">小提醒：各部落的習俗與說法可能不同，參訪或參加祭儀前先了解當地規範、尊重族人安排。資料整理自原住民族委員會公開族群介紹等公開資料；西拉雅族核定資訊出處：中央社／原民會。</p>
+  </div>
+</div>
 <div class="modal-bg" id="loginModal">
   <div class="modal">
     <h2>登入／註冊</h2>
@@ -406,7 +432,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
     <div class="hint" id="loginHint"></div>
     <div class="row">
       <button class="btn" id="loginConfirmBtn">登入／註冊</button>
-      <button class="btn ghost" id="loginCancelBtn">取消（訪客練習）</button>
+      <button class="btn ghost" id="loginCancelBtn">訪客進入（不登入）</button>
     </div>
     <div style="margin-top:.8rem;text-align:right">
       <button class="admin-link" id="adminEntryLink" type="button">站長入口</button>
@@ -454,11 +480,73 @@ function applyOverride(){
   ov.added.forEach(q=>{if(!del.has(q.id)&&!questions.some(x=>x.id===q.id))questions.push(q);});
   questions.sort((a,b)=>a.id-b.id);
 }
-async function loadQuestions(){
-  const res=await fetch('questions.json?v=832-20261218',{cache:'no-store'});
-  if(!res.ok)throw new Error('questions.json 載入失敗 '+res.status);
-  baseQuestions=await res.json();
-  applyOverride();
+/* 分段載入（同品管題庫）：進入後先載前200題可作答，背景續載其餘，完整題庫快取本機 */
+const QVER='832-20261218-2', QCACHE_KEY='iq_qcache_'+QVER;
+let entered=false, loadStarted=false, firstReady=false, fullReady=false;
+function setLoadStatus(t){const el=$('loadStatus');if(el)el.textContent=t;}
+function readQCache(){
+  try{const c=JSON.parse(localStorage.getItem(QCACHE_KEY)||'null');
+    if(c&&c.ver===QVER&&Array.isArray(c.questions)&&c.questions.length===832)return c.questions;
+  }catch(e){}
+  return null;
+}
+function writeQCache(){
+  try{localStorage.setItem(QCACHE_KEY,JSON.stringify({ver:QVER,questions:baseQuestions}));}catch(e){}
+}
+async function fetchPart(n){
+  const res=await fetch('questions-'+n+'.json?v='+QVER,{cache:'force-cache'});
+  if(!res.ok)throw new Error('questions-'+n+'.json 載入失敗 '+res.status);
+  return res.json();
+}
+function onFirstReady(){
+  firstReady=true; applyOverride(); refreshAll();
+}
+function onFullReady(fromCache){
+  fullReady=true; applyOverride();
+  setLoadStatus('題庫已載入全部 '+questions.length+' 題'+(fromCache?'（本機快取）':'，已快取，下次更快'));
+  const page=searchPage;
+  refreshAll();
+  if($('panel-search').classList.contains('active')){searchPage=page;renderSearch();}
+}
+async function loadRestInBackground(cached){
+  // 背景續載：讓前200題先可作答，不擋畫面
+  await new Promise(r=>setTimeout(r,250));
+  try{
+    if(cached){baseQuestions=cached;}
+    else{
+      const rest=await fetchPart(2);
+      const ids=new Set(baseQuestions.map(q=>q.id));
+      baseQuestions=baseQuestions.concat(rest.filter(q=>!ids.has(q.id))).sort((a,b)=>a.id-b.id);
+      writeQCache();
+    }
+    onFullReady(!!cached);
+  }catch(err){
+    setLoadStatus('其餘題目背景載入失敗（'+err.message+'），前200題可繼續作答。點此重試');
+    const el=$('loadStatus'); el.style.cursor='pointer';
+    el.onclick=()=>{el.onclick=null;el.style.cursor='';setLoadStatus('背景載入其餘題目中…');loadRestInBackground(null);};
+  }
+}
+async function startQuestionLoad(){
+  if(loadStarted)return; loadStarted=true;
+  const cached=readQCache();
+  try{
+    if(cached){
+      baseQuestions=cached.slice(0,200);
+      setLoadStatus('已載入前200題，可先作答；其餘題目背景載入中…');
+      onFirstReady();
+      loadRestInBackground(cached);
+    }else{
+      setLoadStatus('載入前200題中…');
+      baseQuestions=await fetchPart(1);
+      setLoadStatus('已載入前200題，可先作答；其餘題目背景載入中…');
+      onFirstReady();
+      loadRestInBackground(null);
+    }
+  }catch(err){
+    loadStarted=false;
+    $('practiceBody').innerHTML='<p class="hint">題庫載入失敗：'+esc(err.message)+'。請確認網路後重新整理。</p>';
+    setLoadStatus('');
+  }
 }
 
 /* ---------- 帳號與紀錄 ---------- */
@@ -551,17 +639,34 @@ $('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginCon
 function openLogin(){
   $('loginModal').classList.add('show'); $('loginHint').textContent='';
   $('adminEntryBox').style.display='none'; $('adminCodeInput').value='';
+  const m=currentUser&&currentUser!==ADMIN?currentUser.match(/^@(\d+)\$(\d+)(.+)$/):null;
+  if(m){$('gradeSelect').value=m[1];$('classSelect').value=m[2];$('nicknameInput').value=m[3];}
+  $('loginCancelBtn').textContent=!entered?(currentUser?('以 '+currentUser+' 繼續'):'訪客進入（不登入）'):'取消（訪客練習）';
   updateAccountPreview();
   setTimeout(()=>$('gradeSelect').focus(),50);
 }
+function enterApp(){
+  entered=true; document.body.classList.remove('gate');
+  $('loginModal').classList.remove('show');
+  startQuestionLoad();
+}
+function enterWithoutLogin(){
+  if(!entered){
+    if(currentUser){loadLocalRecord();updateAccountUI();enterApp();
+      if(firstReady)refreshAll();
+      pullFromServer();return;}
+    record=emptyRecord();guestDone={};pendingSel={};practiceIdx=0;
+    updateAccountUI();enterApp();return;
+  }
+  $('loginModal').classList.remove('show');
+}
 $('loginBtn').onclick=openLogin;
-$('loginCancelBtn').onclick=()=>$('loginModal').classList.remove('show');
-$('loginModal').addEventListener('click',e=>{if(e.target===$('loginModal'))$('loginModal').classList.remove('show');});
+$('loginCancelBtn').onclick=enterWithoutLogin;
+$('loginModal').addEventListener('click',e=>{if(e.target===$('loginModal'))enterWithoutLogin();});
 async function doLogin(v){
   currentUser=v; localStorage.setItem('iq_user',v);
-  $('loginModal').classList.remove('show');
   loadLocalRecord(); pendingSel={}; guestDone={}; practiceIdx=0;
-  updateAccountUI(); refreshAll();
+  updateAccountUI(); enterApp(); if(firstReady)refreshAll();
   toast(isAdmin()?'歡迎站長，進入後台':'歡迎，'+v);
   if(isAdmin())switchTab('admin');
   await pullFromServer(); syncToServer();
@@ -591,7 +696,9 @@ $('adminLoginBtn').onclick=()=>{
 $('logoutBtn').onclick=()=>{
   currentUser=''; localStorage.removeItem('iq_user');
   record=emptyRecord(); pendingSel={}; guestDone={}; practiceIdx=0;
-  updateAccountUI(); refreshAll(); toast('已登出，改為訪客練習');
+  entered=false; document.body.classList.add('gate');
+  updateAccountUI(); if(firstReady)refreshAll(); toast('已登出');
+  openLogin();
 };
 $('clearMineBtn').onclick=()=>{
   if(!currentUser){toast('訪客沒有保存的紀錄，登入後才會記錄錯題與收藏');return;}
@@ -604,8 +711,9 @@ function switchTab(name){
   document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   document.querySelectorAll('section.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));
   if(name==='wrong')renderWrong();
+  if(name==='search')doSearch();
   if(name==='admin'&&isAdmin())renderAdmin();
-  if(name==='game')initGame();
+  if(name==='game'){initGame();enterGameFullscreen();}else if($('panel-game').classList.contains('game-fullscreen'))leaveGameFullscreen();
 }
 document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
@@ -742,6 +850,7 @@ function renderExamHistory(){
     '</tbody></table></div>':'<p class="muted">尚無考試紀錄。</p>';
 }
 $('examStartBtn').onclick=()=>{
+  if(!fullReady){toast('題庫背景載入中，載完（共832題）再開始模擬考');return;}
   const includePlant=$('examIncludePlant').checked;
   const count=Number($('examCount').value)||50;
   const pool=questions.filter(q=>includePlant||q.cat!==PLANT_CAT);
@@ -1073,9 +1182,26 @@ function endArcheryGame(){
  $('mg-res-rank').textContent=mgScore>=120?'部落大酋長・神射手':mgScore>=70?'資深勇士':mgScore>=30?'優秀獵人':'實習獵人';
  const o=$('mg-screen-gameover');o.style.display='flex';
 }
+let mgNativeFs=false;
+function enterGameFullscreen(){
+ const panel=$('panel-game');
+ panel.classList.add('game-fullscreen');document.body.classList.add('game-lock');
+ /* 桌機/Android 走原生全螢幕；iPhone Safari 不支援元素全螢幕時，CSS 固定滿版就是全螢幕 */
+ try{const r=panel.requestFullscreen&&panel.requestFullscreen({navigationUI:'hide'});
+  if(r&&r.catch)r.catch(()=>{});}catch(e){}
+}
+function leaveGameFullscreen(){
+ $('panel-game').classList.remove('game-fullscreen');document.body.classList.remove('game-lock');
+ if(document.fullscreenElement&&document.exitFullscreen){try{const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement===$('panel-game'))mgNativeFs=true;
+ else if(mgNativeFs){mgNativeFs=false;if($('panel-game').classList.contains('active'))exitMiniGame();}
+});
 function exitMiniGame(){
- clearInterval(mgTimerInt);mgState='START';
+ clearInterval(mgTimerInt);mgState='START';mgDragging=false;
  $('mg-screen-start').style.display='flex';$('mg-screen-gameover').style.display='none';
+ leaveGameFullscreen();
  switchTab('practice');
 }
 function mgSpawnTarget(){
@@ -1101,13 +1227,73 @@ function archeryGameLoop(){
   if(hit)mgArrows.splice(i,1);}
  drawArcheryGame();requestAnimationFrame(archeryGameLoop);
 }
+function drawArcher(ctx){
+ const x=mgArcher.x,y=mgArcher.y;
+ let aim=-0.04,pull=8;
+ if(mgDragging&&mgDragCur){const dx=x-mgDragCur.x,dy=y-mgDragCur.y;
+  const power=Math.min(Math.hypot(dx,dy),150);
+  if(power>15){aim=Math.atan2(dy,dx);pull=8+power*0.22;}}
+ const ux=Math.cos(aim),uy=Math.sin(aim),px=-uy,py=ux;
+ const grip={x:x+42*ux-6*px,y:y-14+42*uy-6*py};
+ const tipA={x:grip.x+58*px+14*ux,y:grip.y+58*py+14*uy};
+ const tipB={x:grip.x-58*px+14*ux,y:grip.y-58*py+14*uy};
+ const nock={x:grip.x-pull*ux,y:grip.y-pull*uy};
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ /* 腿與鞋 */
+ ctx.strokeStyle='#334155';ctx.lineWidth=11;
+ ctx.beginPath();ctx.moveTo(x-4,y+28);ctx.lineTo(x-16,y+66);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+6,y+28);ctx.lineTo(x+20,y+66);ctx.stroke();
+ ctx.strokeStyle='#7c2d12';ctx.lineWidth=7;
+ ctx.beginPath();ctx.moveTo(x-22,y+70);ctx.lineTo(x-8,y+70);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+14,y+70);ctx.lineTo(x+30,y+70);ctx.stroke();
+ /* 身體：紅背心＋腰帶 */
+ ctx.fillStyle='#b91c1c';ctx.beginPath();
+ ctx.moveTo(x-17,y-24);ctx.lineTo(x+15,y-24);ctx.lineTo(x+11,y+32);ctx.lineTo(x-13,y+32);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f59e0b';ctx.fillRect(x-14,y+16,27,7);
+ ctx.fillStyle='#fff7ed';ctx.beginPath();
+ ctx.moveTo(x-17,y-24);ctx.lineTo(x+1,y-2);ctx.lineTo(x-13,y+32);ctx.lineTo(x-13,y-24);ctx.closePath();ctx.globalAlpha=.28;ctx.fill();ctx.globalAlpha=1;
+ /* 頭：膚色、黑髮、紅頭帶 */
+ ctx.fillStyle='#f2c29b';ctx.beginPath();ctx.arc(x,y-44,17,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(x-2,y-50,16,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+ ctx.strokeStyle='#dc2626';ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(x-16,y-52);ctx.lineTo(x+16,y-54);ctx.stroke();
+ ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(x+8,y-43,2.2,0,Math.PI*2);ctx.fill();
+ /* 後手拉弦、前手握弓 */
+ ctx.strokeStyle='#f2c29b';ctx.lineWidth=9;
+ ctx.beginPath();ctx.moveTo(x+6,y-18);ctx.lineTo(nock.x,nock.y);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+10,y-14);ctx.lineTo(grip.x,grip.y);ctx.stroke();
+ /* 弓身（弧） */
+ ctx.strokeStyle='#92400e';ctx.lineWidth=8;
+ ctx.beginPath();
+ for(let i=0;i<=24;i++){const t=-1+i/12;
+  const bx=grip.x+58*t*px+(14-20*(1-t*t))*ux;
+  const by=grip.y+58*t*py+(14-20*(1-t*t))*uy;
+  if(i===0)ctx.moveTo(bx,by);else ctx.lineTo(bx,by);}
+ ctx.stroke();
+ ctx.strokeStyle='#d97706';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(tipA.x,tipA.y);ctx.lineTo(grip.x-6*ux,grip.y-6*uy);ctx.lineTo(tipB.x,tipB.y);ctx.stroke();
+ /* 弓弦 */
+ ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(tipA.x,tipA.y);ctx.lineTo(nock.x,nock.y);ctx.lineTo(tipB.x,tipB.y);ctx.stroke();
+ /* 箭：箭桿、箭頭、紅羽 */
+ const head={x:grip.x+62*ux,y:grip.y+62*uy};
+ ctx.strokeStyle='#e7c48a';ctx.lineWidth=4.5;
+ ctx.beginPath();ctx.moveTo(nock.x,nock.y);ctx.lineTo(head.x,head.y);ctx.stroke();
+ ctx.fillStyle='#e5e7eb';ctx.beginPath();
+ ctx.moveTo(head.x+14*ux,head.y+14*uy);
+ ctx.lineTo(head.x+7*px,head.y+7*py);ctx.lineTo(head.x-7*px,head.y-7*py);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#e11d48';ctx.beginPath();
+ ctx.moveTo(nock.x,nock.y);ctx.lineTo(nock.x-16*ux+9*px,nock.y-16*uy+9*py);
+ ctx.lineTo(nock.x-6*ux,nock.y-6*uy);ctx.lineTo(nock.x-16*ux-9*px,nock.y-16*uy-9*py);
+ ctx.closePath();ctx.fill();
+ ctx.restore();
+}
 function drawArcheryGame(){
  const canvas=$('archeryCanvas'),ctx=canvas.getContext('2d');
  ctx.clearRect(0,0,960,540);
  ctx.fillStyle='#064e3b';ctx.beginPath();ctx.moveTo(0,540);ctx.lineTo(0,420);
  ctx.quadraticCurveTo(320,340,960,440);ctx.lineTo(960,540);ctx.closePath();ctx.fill();
- ctx.fillStyle='#d97706';ctx.beginPath();ctx.arc(mgArcher.x,mgArcher.y,18,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#b45309';ctx.fillRect(92,282,16,35);
+ drawArcher(ctx);
  if(mgDragging&&mgDragCur){
   const dx=mgArcher.x-mgDragCur.x,dy=mgArcher.y-mgDragCur.y;
   const power=Math.min(Math.hypot(dx,dy),150);
@@ -1132,32 +1318,55 @@ function drawArcheryGame(){
   ctx.closePath();ctx.fill();ctx.restore();});
 }
 
-/* ---------- 熱詞快選（依族名）＋地圖點選 ---------- */
+/* ---------- 熱詞快選（依族名）＋地圖點選：直接看知識，不跳題目 ---------- */
 const TRIBES=['阿美族','排灣族','泰雅族','布農族','卑南族','魯凱族','鄒族','賽夏族','達悟族','邵族','噶瑪蘭族','太魯閣族','撒奇萊雅族','賽德克族','拉阿魯哇族','卡那卡那富族','西拉雅族'];
-function searchTribe(name){
-  practiceTribe=(practiceTribe===name?'':name); practiceIdx=0;
-  document.querySelectorAll('#hotWords button').forEach(b=>b.classList.toggle('on',b.dataset.tribe===practiceTribe));
-  switchTab('practice'); renderPractice();
-  toast(practiceTribe?('已篩選 '+practiceTribe+' 相關題目 '+filteredQuestions().length+' 題'):'已清除族名篩選');
+const TRIBE_KNOWLEDGE={
+'阿美族':{area:'花蓮、臺東海岸平原與花東縱谷',points:['臺灣原住民族中人口最多的一族，傳統社會重視母系與年齡階級，青年依年齡分級承擔部落事務。','豐年祭（Ilisin）是重要祭儀，多在夏秋舉行，以歌舞感謝祖靈與豐收；各部落時間與儀式不完全相同。','生活與海洋、農耕緊密相連，野菜與漁撈文化豐富；常見傳統服飾以紅、黑、白等色彩搭配。']},
+'排灣族':{area:'屏東、臺東山區',points:['傳統社會有頭目與貴族階級，長嗣繼承家屋與家名，不分男女。','百步蛇被視為祖靈象徵，常見於木雕、陶壺、琉璃珠與家屋裝飾。','五年祭（Maljeveq）是重要祭儀，迎送祖靈、祈求平安豐收；陶壺與琉璃珠也承載家族身分與故事。']},
+'泰雅族':{area:'新竹、桃園、宜蘭、臺中、南投山區',points:['傳統生活規範稱 gaga，包含祖訓、禁忌與互助倫理，是部落秩序的核心。','紋面曾是成年、英勇與善織的標誌，臉上的紋路也象徵身分與生命歷程。','織布以菱形紋常見，象徵祖靈的眼睛；口簧琴、狩獵與山林知識也是重要文化。']},
+'布農族':{area:'南投、高雄、花蓮、臺東中央山脈一帶',points:['以小米文化為核心，農事與祭儀依小米生長週期安排。','八部合音（Pasibutbut）是祈禱小米豐收的歌謠，多人以自然泛音合唱聞名世界。','射耳祭（Malahtangia）訓練並考驗男子狩獵與射箭能力，也傳承獵人倫理。']},
+'卑南族':{area:'臺東平原（臺東市一帶）',points:['重視少年會所與青年會所制度，依年齡階級接受訓練、承擔部落責任。','猴祭（Mangayau）與大獵祭是重要傳統祭儀，與成年訓練、狩獵文化相關。','十字繡刺繡色彩鮮明，常見於服飾；傳統社會也有母系與招贅等習俗。']},
+'魯凱族':{area:'屏東霧台、高雄茂林、臺東山區',points:['傳統社會有貴族階級，百步蛇同樣是重要祖靈象徵，常見於雕刻與服飾。','石板屋是代表性傳統建築，就地取材、冬暖夏涼；陶壺、琉璃珠與黑米文化也很有名。','小米收穫祭等祭儀感謝祖靈與土地，黑米曾是貴族專屬作物，象徵身分。']},
+'鄒族':{area:'嘉義阿里山、南投信義一帶',points:['男子會所「庫巴」（Kuba）是部落政治、祭儀與教育中心，屋頂茅草與神樹具有象徵意義。','戰祭（Mayasvi）是重要祭儀，祭祀戰神與祖靈、凝聚部落團結。','傳統服飾常見皮帽與紅、黑、藍配色；漁獵、農耕與山林知識代代相傳。']},
+'賽夏族':{area:'苗栗、新竹山區',points:['矮靈祭（PaSta’ay／巴斯達隘）是最重要的祭儀，傳統上兩年一小祭、十年一大祭。','祭典中臀鈴的聲音與歌舞整夜進行，紀念並安撫矮人（ta’ay）的傳說。','人口較少、聚居集中，語言與祭儀保存是文化復振重點；參祭須遵守禁忌與族人安排。']},
+'達悟族':{area:'臺東蘭嶼',points:['又稱雅美族；「達悟」意為「人」。生活以海洋為中心，飛魚季是年度重要時節。','拼板舟（tatala）由多塊木板拼合、船身雕刻紋飾，出海前有招魚等儀式。','傳統半穴居（地下屋）可防颱風與強風；芋頭、水芋與漁撈是主要生計，銀盔是重要傳統工藝。']},
+'邵族':{area:'南投日月潭一帶',points:['人口最少的原住民族之一，祖靈籃是祭祀祖靈的重要聖物，由女性祭司守護祭儀。','豐年祭（祖靈祭 Lus’an）是年度重要祭儀，感謝祖靈並凝聚族人。','與日月潭漁撈生活密切相關，白鰻與逐鹿傳說流傳已久；傳統歌謠與杵音也是文化特色。']},
+'噶瑪蘭族':{area:'原居宜蘭平原，後遷花蓮新社、豐濱一帶',points:['曾被歸為平埔族群，2002 年正名為原住民族；噶瑪蘭語復振持續進行中。','香蕉絲織布是代表性工藝，把香蕉假莖纖維抽絲織成布，費工而珍貴。','海祭與海洋生活相關，祭祀海神、祈求漁獲與平安。']},
+'太魯閣族':{area:'花蓮秀林、萬榮、卓溪一帶',points:['傳統規範稱 gaya（祖訓），強調敬祖、分享與山林倫理。','紋面曾象徵成年與身分，織布、藤編與狩獵文化發達。','感恩祭（Mgay Bari）感謝祖靈與豐收；2004 年由泰雅族分出正名。']},
+'撒奇萊雅族':{area:'花蓮市周邊',points:['2007 年正名為原住民族，族語與文化復振是重要課題。','火神祭（Palamal）紀念 1878 年加禮宛事件中犧牲的族人，以火與歌舞追思祖先。','傳統聚落曾分布於花蓮平原，農耕與漁獵並重；服飾色彩與圖紋有其族群特色。']},
+'賽德克族':{area:'南投仁愛、花蓮一帶',points:['傳統規範稱 gaya，重視祖訓、誠信與山林倫理；紋面曾象徵成年與身分。','織布工藝精細，紅色被視為祖靈喜愛的顏色，常見於服飾。','2008 年正名；1930 年霧社事件是重要歷史記憶，感恩祭等祭儀持續傳承文化。']},
+'拉阿魯哇族':{area:'高雄桃源區',points:['2014 年正名為原住民族，聚居於荖濃溪流域山區。','貝神祭（Miatungusu）是最重要祭儀，聖貝（貝神）是族人精神寄託，祭典莊嚴神聖。','傳統以農耕、狩獵為生，族語屬鄒語群，語言傳承是復振重點。']},
+'卡那卡那富族':{area:'高雄那瑪夏區',points:['2014 年正名為原住民族，聚居於楠梓仙溪流域。','米貢祭（Mikong）是重要祭儀，感謝祖靈與小米豐收，也分享食物凝聚族人。','河祭與溪流漁撈文化相關；族語傳承與傳統歌謠保存持續推動中。']},
+'西拉雅族':{area:'臺南、嘉義、高雄平原',points:['屬平埔族群，2026-07-30 核定為第 17 族（出處：中央社／原民會）。','夜祭是重要傳統祭儀，祭祀阿立祖（祖靈），牽曲歌舞是祭典核心。','早期以農耕、漁獵與平原貿易聞名，公廨（祖靈屋）是信仰與聚會場所，文化與語言復振持續進行。']}
+};
+function showTribeKnowledge(name){
+  const k=TRIBE_KNOWLEDGE[name]; if(!k)return;
+  $('tribeModalTitle').textContent=name+'・知識與常識';
+  $('tribeModalArea').textContent='主要分佈：'+k.area;
+  $('tribeModalBody').innerHTML=k.points.map(t=>'<li>'+esc(t)+'</li>').join('');
+  $('tribeModal').classList.add('show');
 }
-$('hotWords').innerHTML='<span class="muted" style="align-self:center">熱詞快選：</span>'+TRIBES.map(t=>'<button type="button" data-tribe="'+t+'">'+t+'</button>').join('');
-document.querySelectorAll('#hotWords button').forEach(b=>b.onclick=()=>searchTribe(b.dataset.tribe));
-document.querySelectorAll('#tribeMap [data-tribe]').forEach(el=>el.addEventListener('click',()=>searchTribe(el.dataset.tribe)));
+function closeTribeKnowledge(){$('tribeModal').classList.remove('show');}
+$('tribeModalClose').onclick=closeTribeKnowledge;
+$('tribeModal').addEventListener('click',e=>{if(e.target===$('tribeModal'))closeTribeKnowledge();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTribeKnowledge();});
+$('hotWords').innerHTML='<span class="muted" style="align-self:center">熱詞快選（點族名看知識）：</span>'+TRIBES.map(t=>'<button type="button" data-tribe="'+t+'">'+t+'</button>').join('');
+document.querySelectorAll('#hotWords button').forEach(b=>b.onclick=()=>showTribeKnowledge(b.dataset.tribe));
+document.querySelectorAll('#tribeMap [data-tribe]').forEach(el=>el.addEventListener('click',()=>showTribeKnowledge(el.dataset.tribe)));
 
 /* ---------- 啟動 ---------- */
 function refreshAll(){
-  renderCats(); renderPractice(); renderWrong(); doSearch(); renderExamHistory();
-  if(isAdmin())renderAdmin();
+  if(!firstReady){renderStats();renderExamHistory();return;}
+  renderCats(); renderPractice(); renderExamHistory();
+  if($('panel-wrong').classList.contains('active'))renderWrong();
+  if($('panel-search').classList.contains('active'))doSearch();
+  if(isAdmin()&&$('panel-admin').classList.contains('active'))renderAdmin();
 }
+/* 啟動：先開登入畫面，不載題目；登入／訪客進入後才分段載入 */
 applySettings();
 loadLocalRecord();
 updateAccountUI();
-loadQuestions().then(async()=>{
-  refreshAll();
-  if(currentUser)await pullFromServer();
-}).catch(err=>{
-  $('practiceBody').innerHTML='<p class="hint">題庫載入失敗：'+esc(err.message)+'。請確認 questions.json 與本頁在同一目錄。</p>';
-});
+openLogin();
 </script>
 </body>
 </html>

@@ -1,1 +1,33 @@
-{"$schema": "https://openapi.vercel.sh/vercel.json", "cleanUrls": true, "headers": [{"headers": [{"key": "Cache-Control", "value": "no-cache, must-revalidate"}], "source": "/questions.json"}, {"headers": [{"key": "Cache-Control", "value": "no-store"}], "source": "/api/(.*)"}]}
+{
+ "$schema": "https://openapi.vercel.sh/vercel.json",
+ "cleanUrls": true,
+ "headers": [
+  {
+   "source": "/questions-(1|2).json",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/questions.json",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "no-cache, must-revalidate"
+    }
+   ]
+  },
+  {
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "no-store"
+    }
+   ],
+   "source": "/api/(.*)"
+  }
+ ]
+}
