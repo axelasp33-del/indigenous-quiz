@@ -128,6 +128,7 @@ textarea{width:100%;min-height:4.5em}
 .tribe-dot .leader{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2;opacity:.75}
 .exam-opt{display:flex;gap:.55rem;align-items:flex-start;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem;margin:.7rem 0;cursor:pointer}
 .exam-opt input{width:1.15em;height:1.15em;margin-top:.15em;flex:0 0 auto}
+.google-btn{display:inline-block;margin:.45rem 0 0;text-decoration:none}
 .dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:baseline}
 footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.92em}
 </style>
@@ -607,6 +608,10 @@ function qImgHTML(q){
   return '<div class="q-img-wrap"><img class="q-img" src="'+esc(q.img)+'" alt="'+esc(q.imgCredit||'題目圖片')+'" loading="lazy">'+
     (q.imgCredit?'<div class="q-img-credit">'+esc(q.imgCredit)+'</div>':'')+'</div>';
 }
+function googleBtnHTML(q){
+  const query=(q.q+' '+q.opts[q.ans]).replace(/\s+/g,' ').trim();
+  return '<a class="btn ghost small google-btn" href="https://www.google.com/search?q='+encodeURIComponent(query)+'" target="_blank" rel="noopener noreferrer">🔍 Google 即時搜尋</a>';
+}
 function optHTML(q,i,state){
   // state: {sel, locked}
   let cls='opt', mark='';
@@ -637,7 +642,7 @@ function renderPractice(){
   if(done){
     html+='<div class="exp"><span class="verdict '+(done.correct?'ok':'no')+'">'+
       (done.correct?'✓ 答對了！':'✗ 答錯了，正確答案是 '+LETTERS[q.ans]+'．'+esc(q.opts[q.ans]))+'</span>'+
-      (q.exp?'<div style="margin-top:.4rem"><b>解析：</b>'+esc(q.exp)+'</div>':'')+
+       '<div style="margin-top:.4rem"><b>解析：</b>'+esc(q.exp||'（本題無解析）')+'<br>'+googleBtnHTML(q)+'</div>'+
       (!currentUser?'<div class="guest-note">訪客作答不會記錄錯題與收藏，登入後才會記錄。</div>':'')+'</div>';
   }
   body.innerHTML=html;
@@ -763,7 +768,7 @@ $('examSubmitBtn').onclick=()=>{
         '<span class="verdict '+(ok?'ok':'no')+'">'+(sel===null?'未作答':ok?'✓ 答對':'✗ 答錯')+'</span></div>'+
         qImgHTML(q)+'<div class="qtext" style="font-size:1.02em">'+esc(q.q)+'</div><div class="opts">'+
         q.opts.map((_,j)=>optHTML(q,j,{sel,locked:true})).join('')+'</div>'+
-        (q.exp?'<div class="exp"><b>解析：</b>'+esc(q.exp)+'</div>':'')+'</div>';
+         '<div class="exp"><b>解析：</b>'+esc(q.exp||'（本題無解析）')+'<br>'+googleBtnHTML(q)+'</div></div>';
     }).join('')+'</div>';
   $('examResult').style.display='';
   $('examAgainBtn').onclick=()=>{$('examResult').style.display='none';$('examStart').style.display='';renderExamHistory();};
@@ -798,7 +803,7 @@ function renderWrong(){
       '<div class="hint" data-wrong-hint>'+(att!=null&&att!==q.ans?'✗ 還是不對，再想想看，或看解析。':'')+'</div>'+
       '<button class="btn ghost small" data-show-exp>顯示正確答案與解析</button>'+
       '<div data-exp style="display:none" class="exp"><b>正確答案：'+LETTERS[q.ans]+'．'+esc(q.opts[q.ans])+'</b>'+
-      (q.exp?'<div style="margin-top:.35rem">'+esc(q.exp)+'</div>':'')+'</div></div>';
+       '<div style="margin-top:.35rem"><b>解析：</b>'+esc(q.exp||'（本題無解析）')+'<br>'+googleBtnHTML(q)+'</div></div></div>';
   }).join('');
   body.querySelectorAll('[data-wrong]').forEach(card=>{
     const qid=Number(card.dataset.wrong), q=questions.find(x=>x.id===qid);
@@ -852,7 +857,7 @@ function renderSearch(){
     q.opts.map((o,i)=>'<div class="opt'+(i===q.ans?' correct':'')+'" style="cursor:default">'+
       '<span class="letter">'+LETTERS[i]+'</span><span>'+highlight(o,kw)+'</span>'+
       (i===q.ans?'<span class="mark">✓ 正確答案</span>':'')+'</div>').join('')+'</div>'+
-    (q.exp?'<div class="exp"><b>解析：</b>'+highlight(q.exp,kw)+'</div>':'')+'</div>'
+     '<div class="exp"><b>解析：</b>'+(q.exp?highlight(q.exp,kw):'（本題無解析）')+'<br>'+googleBtnHTML(q)+'</div></div>'
   ).join(''):'<p class="muted">找不到符合的題目，換個關鍵字試試。</p>';
 }
 let searchDebounce=null;
