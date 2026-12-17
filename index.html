@@ -115,6 +115,17 @@ textarea{width:100%;min-height:4.5em}
   .form-grid{grid-template-columns:1fr}
   h1{font-size:1.3rem}
 }
+
+.hotwords{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.hotwords button{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:.3rem .8rem;font-size:.92em}
+.hotwords button:hover,.hotwords button.on{background:var(--accent);color:#fff8ec;border-color:var(--accent);font-weight:700}
+.map-wrap{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start}
+.map-svg{flex:0 1 340px;width:100%;max-width:340px;height:auto}
+.map-legend{flex:1 1 260px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.35rem .8rem;font-size:.92em}
+.map-legend button{text-align:left;background:none;border:none;color:var(--text);padding:.15rem .2rem;border-radius:6px;white-space:normal}
+.map-legend button:hover{background:var(--surface2)}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:baseline}
+footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.92em}
 </style>
 </head>
 <body>
@@ -218,6 +229,7 @@ textarea{width:100%;min-height:4.5em}
       <input id="searchInput" type="search" placeholder="輸入關鍵字（題目、選項、解析、分類）" style="flex:1;min-width:180px">
       <button class="btn" id="searchBtn">搜尋</button>
     </div>
+    <div class="hotwords" id="hotWords" aria-label="熱詞快選（依族名）"></div>
     <p class="muted" id="searchInfo"></p>
     <div id="searchBody"></div>
     <div class="row" style="margin-top:.8rem">
@@ -321,6 +333,20 @@ textarea{width:100%;min-height:4.5em}
   </div>
 </section>
 </main>
+
+<section class="card" id="tribeMap" style="max-width:960px;margin:0 auto 1rem">
+  <h2 style="margin-top:0">🗺️ 臺灣原住民族分佈地圖</h2>
+  <p class="muted">官方認定16族主要分佈（示意圖）。點地圖上的族名或右側清單，直接搜尋該族題目。</p>
+  <div class="map-wrap">
+    <svg class="map-svg" viewBox="0 0 360 470" role="img" aria-label="臺灣原住民族分佈示意圖">
+      <path d="M150,18 L205,30 L245,70 L258,120 L250,180 L262,240 L250,310 L228,380 L195,440 L168,452 L150,400 L128,340 L105,285 L88,225 L92,160 L108,95 L128,45 Z" fill="var(--surface2)" stroke="var(--accent2)" stroke-width="2.5"/>
+      <ellipse cx="300" cy="420" rx="16" ry="11" fill="var(--surface2)" stroke="var(--accent2)" stroke-width="2"/>
+      <g class="tribe-dot" data-tribe="泰雅族" style="cursor:pointer"><circle cx="150" cy="95" r="9" fill="#9a3b26" stroke="#fff8ec" stroke-width="2"><title>泰雅族｜新竹、桃園、宜蘭、臺中、南投山區</title></circle><text x="162" y="99" font-size="12" fill="var(--text)">泰雅族</text></g><g class="tribe-dot" data-tribe="賽夏族" style="cursor:pointer"><circle cx="118" cy="140" r="9" fill="#c96f2e" stroke="#fff8ec" stroke-width="2"><title>賽夏族｜苗栗、新竹山區</title></circle><text x="130" y="144" font-size="12" fill="var(--text)">賽夏族</text></g><g class="tribe-dot" data-tribe="邵族" style="cursor:pointer"><circle cx="150" cy="205" r="9" fill="#d9a441" stroke="#fff8ec" stroke-width="2"><title>邵族｜南投日月潭</title></circle><text x="162" y="209" font-size="12" fill="var(--text)">邵族</text></g><g class="tribe-dot" data-tribe="布農族" style="cursor:pointer"><circle cx="185" cy="250" r="9" fill="#2e7d4f" stroke="#fff8ec" stroke-width="2"><title>布農族｜南投、高雄、花蓮、臺東中央山脈</title></circle><text x="197" y="254" font-size="12" fill="var(--text)">布農族</text></g><g class="tribe-dot" data-tribe="鄒族" style="cursor:pointer"><circle cx="128" cy="262" r="9" fill="#7c4a22" stroke="#fff8ec" stroke-width="2"><title>鄒族｜嘉義阿里山</title></circle><text x="140" y="266" font-size="12" fill="var(--text)">鄒族</text></g><g class="tribe-dot" data-tribe="拉阿魯哇族" style="cursor:pointer"><circle cx="150" cy="315" r="9" fill="#b3261e" stroke="#fff8ec" stroke-width="2"><title>拉阿魯哇族｜高雄桃源區</title></circle><text x="162" y="319" font-size="12" fill="var(--text)">拉阿魯哇族</text></g><g class="tribe-dot" data-tribe="卡那卡那富族" style="cursor:pointer"><circle cx="138" cy="300" r="9" fill="#e08a5a" stroke="#fff8ec" stroke-width="2"><title>卡那卡那富族｜高雄那瑪夏區</title></circle><text x="150" y="304" font-size="12" fill="var(--text)">卡那卡那富族</text></g><g class="tribe-dot" data-tribe="魯凱族" style="cursor:pointer"><circle cx="165" cy="345" r="9" fill="#5a2a1a" stroke="#fff8ec" stroke-width="2"><title>魯凱族｜屏東、高雄、臺東山區</title></circle><text x="177" y="349" font-size="12" fill="var(--text)">魯凱族</text></g><g class="tribe-dot" data-tribe="排灣族" style="cursor:pointer"><circle cx="185" cy="375" r="9" fill="#8a3324" stroke="#fff8ec" stroke-width="2"><title>排灣族｜屏東、臺東山區</title></circle><text x="197" y="379" font-size="12" fill="var(--text)">排灣族</text></g><g class="tribe-dot" data-tribe="卑南族" style="cursor:pointer"><circle cx="235" cy="350" r="9" fill="#38618c" stroke="#fff8ec" stroke-width="2"><title>卑南族｜臺東平原</title></circle><text x="247" y="354" font-size="12" fill="var(--text)">卑南族</text></g><g class="tribe-dot" data-tribe="阿美族" style="cursor:pointer"><circle cx="252" cy="265" r="9" fill="#2a7f9e" stroke="#fff8ec" stroke-width="2"><title>阿美族｜花蓮、臺東海岸平原</title></circle><text x="264" y="269" font-size="12" fill="var(--text)">阿美族</text></g><g class="tribe-dot" data-tribe="噶瑪蘭族" style="cursor:pointer"><circle cx="240" cy="120" r="9" fill="#4f772d" stroke="#fff8ec" stroke-width="2"><title>噶瑪蘭族｜宜蘭、花蓮新社</title></circle><text x="252" y="124" font-size="12" fill="var(--text)">噶瑪蘭族</text></g><g class="tribe-dot" data-tribe="太魯閣族" style="cursor:pointer"><circle cx="225" cy="175" r="9" fill="#6a4c93" stroke="#fff8ec" stroke-width="2"><title>太魯閣族｜花蓮秀林、萬榮、卓溪</title></circle><text x="237" y="179" font-size="12" fill="var(--text)">太魯閣族</text></g><g class="tribe-dot" data-tribe="撒奇萊雅族" style="cursor:pointer"><circle cx="245" cy="205" r="9" fill="#bc6c25" stroke="#fff8ec" stroke-width="2"><title>撒奇萊雅族｜花蓮市周邊</title></circle><text x="257" y="209" font-size="12" fill="var(--text)">撒奇萊雅族</text></g><g class="tribe-dot" data-tribe="賽德克族" style="cursor:pointer"><circle cx="195" cy="170" r="9" fill="#606c38" stroke="#fff8ec" stroke-width="2"><title>賽德克族｜南投仁愛、花蓮</title></circle><text x="207" y="174" font-size="12" fill="var(--text)">賽德克族</text></g><g class="tribe-dot" data-tribe="達悟族" style="cursor:pointer"><circle cx="300" cy="420" r="9" fill="#1d3557" stroke="#fff8ec" stroke-width="2"><title>達悟族｜臺東蘭嶼</title></circle><text x="312" y="424" font-size="12" fill="var(--text)">達悟族</text></g>
+    </svg>
+    <div class="map-legend"><button type="button" data-tribe="泰雅族"><span class="dot" style="background:#9a3b26"></span><b>泰雅族</b><br><span class="muted">新竹、桃園、宜蘭、臺中、南投山區</span></button><button type="button" data-tribe="賽夏族"><span class="dot" style="background:#c96f2e"></span><b>賽夏族</b><br><span class="muted">苗栗、新竹山區</span></button><button type="button" data-tribe="邵族"><span class="dot" style="background:#d9a441"></span><b>邵族</b><br><span class="muted">南投日月潭</span></button><button type="button" data-tribe="布農族"><span class="dot" style="background:#2e7d4f"></span><b>布農族</b><br><span class="muted">南投、高雄、花蓮、臺東中央山脈</span></button><button type="button" data-tribe="鄒族"><span class="dot" style="background:#7c4a22"></span><b>鄒族</b><br><span class="muted">嘉義阿里山</span></button><button type="button" data-tribe="拉阿魯哇族"><span class="dot" style="background:#b3261e"></span><b>拉阿魯哇族</b><br><span class="muted">高雄桃源區</span></button><button type="button" data-tribe="卡那卡那富族"><span class="dot" style="background:#e08a5a"></span><b>卡那卡那富族</b><br><span class="muted">高雄那瑪夏區</span></button><button type="button" data-tribe="魯凱族"><span class="dot" style="background:#5a2a1a"></span><b>魯凱族</b><br><span class="muted">屏東、高雄、臺東山區</span></button><button type="button" data-tribe="排灣族"><span class="dot" style="background:#8a3324"></span><b>排灣族</b><br><span class="muted">屏東、臺東山區</span></button><button type="button" data-tribe="卑南族"><span class="dot" style="background:#38618c"></span><b>卑南族</b><br><span class="muted">臺東平原</span></button><button type="button" data-tribe="阿美族"><span class="dot" style="background:#2a7f9e"></span><b>阿美族</b><br><span class="muted">花蓮、臺東海岸平原</span></button><button type="button" data-tribe="噶瑪蘭族"><span class="dot" style="background:#4f772d"></span><b>噶瑪蘭族</b><br><span class="muted">宜蘭、花蓮新社</span></button><button type="button" data-tribe="太魯閣族"><span class="dot" style="background:#6a4c93"></span><b>太魯閣族</b><br><span class="muted">花蓮秀林、萬榮、卓溪</span></button><button type="button" data-tribe="撒奇萊雅族"><span class="dot" style="background:#bc6c25"></span><b>撒奇萊雅族</b><br><span class="muted">花蓮市周邊</span></button><button type="button" data-tribe="賽德克族"><span class="dot" style="background:#606c38"></span><b>賽德克族</b><br><span class="muted">南投仁愛、花蓮</span></button><button type="button" data-tribe="達悟族"><span class="dot" style="background:#1d3557"></span><b>達悟族</b><br><span class="muted">臺東蘭嶼</span></button></div>
+  </div>
+</section>
+<footer>© 2026 Jimmy@Tony 版權所有<br>原住民知識題庫・未經授權請勿轉載</footer>
 
 <div class="modal-bg" id="loginModal">
   <div class="modal">
@@ -559,16 +585,14 @@ let practiceCat='全部', practiceIdx=0, pendingSel={};
 const PLANT_CAT='原住民植物認識';
 function filteredQuestions(){
   if(practiceCat==='全部')return questions;
-  if(practiceCat===PLANT_CAT)return questions.filter(q=>q.cat.startsWith(PLANT_CAT));
   return questions.filter(q=>q.cat===practiceCat);
 }
 function renderCats(){
-  const counts={}; questions.forEach(q=>counts[q.cat]=(counts[q.cat]||0)+1);
+  const counts={},order=[];
+  questions.forEach(q=>{if(!(q.cat in counts)){counts[q.cat]=0;order.push(q.cat);}counts[q.cat]++;});
   const sel=$('catSelect');
-  const plantCount=questions.filter(q=>q.cat.startsWith(PLANT_CAT)).length;
   sel.innerHTML='<option value="全部">全部（'+questions.length+' 題）</option>'+
-    (plantCount?'<option value="'+PLANT_CAT+'">'+PLANT_CAT+'（'+plantCount+' 題，含居家/田園/山林/海洋）</option>':'')+
-    Object.keys(counts).sort().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'（'+counts[c]+' 題）</option>').join('');
+    order.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'（'+counts[c]+' 題）</option>').join('');
   sel.value=[...sel.options].some(o=>o.value===practiceCat)?practiceCat:'全部';
   practiceCat=sel.value;
 }
@@ -1183,6 +1207,19 @@ function drawGame(){
     ctx.textAlign='left';
   }
 }
+
+
+/* ---------- 熱詞快選（依族名）＋地圖點選 ---------- */
+const TRIBES=['阿美族','排灣族','泰雅族','布農族','卑南族','魯凱族','鄒族','賽夏族','達悟族','邵族','噶瑪蘭族','太魯閣族','撒奇萊雅族','賽德克族','拉阿魯哇族','卡那卡那富族'];
+function searchTribe(name){
+  switchTab('search');
+  $('searchInput').value=name;
+  document.querySelectorAll('#hotWords button').forEach(b=>b.classList.toggle('on',b.dataset.tribe===name));
+  doSearch();
+}
+$('hotWords').innerHTML='<span class="muted" style="align-self:center">熱詞快選：</span>'+TRIBES.map(t=>'<button type="button" data-tribe="'+t+'">'+t+'</button>').join('');
+document.querySelectorAll('#hotWords button').forEach(b=>b.onclick=()=>searchTribe(b.dataset.tribe));
+document.querySelectorAll('#tribeMap [data-tribe]').forEach(el=>el.addEventListener('click',()=>searchTribe(el.dataset.tribe)));
 
 /* ---------- 啟動 ---------- */
 function refreshAll(){
