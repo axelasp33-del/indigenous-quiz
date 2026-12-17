@@ -203,7 +203,14 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 <section class="panel" id="panel-exam">
   <div class="card" id="examStart">
     <h2 style="margin-top:0">隨機模擬考</h2>
-    <p>隨機抽 <b>20 題</b>，每題 5 分、滿分 100 分。計時由開始作答起算，交卷後逐題檢討。</p>
+    <p>選擇測驗題數，滿分 100 分。計時由開始作答起算，交卷後逐題檢討。</p>
+    <label class="exam-opt" for="examCount"><span><b>測驗題數</b></span>
+    <select id="examCount" style="font-size:1rem;padding:.45rem .6rem;border-radius:.6rem">
+      <option value="10">10 題極速測驗</option>
+      <option value="20">20 題標準測驗</option>
+      <option value="50" selected>50 題正式模擬</option>
+      <option value="100">100 題深度挑戰</option>
+    </select></label>
     <p class="muted" style="margin-bottom:0">預設<b>不含</b>「原住民植物認識」，需要時在下方加選。</p>
     <label class="exam-opt" for="examIncludePlant"><input type="checkbox" id="examIncludePlant"><span><b>加選「原住民植物認識」（102 題）</b><br><span class="muted">勾選後，植物題才會加入本次隨機模擬考抽題範圍。</span></span></label>
     <p class="muted">訪客也可作答；登入後才會記錄錯題與成績。</p>
@@ -213,7 +220,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
   <div class="card" id="examRun" style="display:none">
     <div class="row">
       <b id="examPos"></b><span class="spacer"></span>
-      <span class="muted">已作答 <b id="examAnswered">0</b>/20</span>
+      <span class="muted">已作答 <b id="examAnswered">0</b>/<span id="examTotal">50</span></span>
       <span class="timer" id="examTimer">00:00</span>
     </div>
     <div class="progress"><div id="examProgress" style="width:0%"></div></div>
@@ -709,15 +716,17 @@ function fmtTime(sec){return String(Math.floor(sec/60)).padStart(2,'0')+':'+Stri
 function renderExamHistory(){
   const h=record.examHistory||[];
   $('examHistory').innerHTML=h.length?'<h3>歷次成績</h3><div class="table-wrap"><table><thead><tr><th>時間</th><th>分數</th><th>答對</th><th>用時</th></tr></thead><tbody>'+
-    h.slice(0,10).map(x=>'<tr><td>'+new Date(x.ts).toLocaleString()+'</td><td><b>'+x.score+'</b></td><td>'+x.correct+'/20</td><td>'+fmtTime(x.seconds||0)+'</td></tr>').join('')+
+    h.slice(0,10).map(x=>'<tr><td>'+new Date(x.ts).toLocaleString()+'</td><td><b>'+x.score+'</b></td><td>'+x.correct+'/'+(x.total||20)+'</td><td>'+fmtTime(x.seconds||0)+'</td></tr>').join('')+
     '</tbody></table></div>':'<p class="muted">尚無考試紀錄。</p>';
 }
 $('examStartBtn').onclick=()=>{
   const includePlant=$('examIncludePlant').checked;
+  const count=Number($('examCount').value)||50;
   const pool=questions.filter(q=>includePlant||q.cat!==PLANT_CAT);
-  if(pool.length<20){toast('可抽題目不足 20 題，無法考試');return;}
+  if(pool.length<count){toast('可抽題目不足 '+count+' 題，無法考試');return;}
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  exam={qs:pool.slice(0,20),idx:0,ans:{},startAt:Date.now(),timer:null,submitted:false,includePlant};
+  exam={qs:pool.slice(0,count),idx:0,ans:{},startAt:Date.now(),timer:null,submitted:false,includePlant};
+  $('examTotal').textContent=count;
   $('examStart').style.display='none'; $('examResult').style.display='none'; $('examRun').style.display='';
   clearInterval(exam.timer);
   exam.timer=setInterval(()=>{$('examTimer').textContent=fmtTime(Math.floor((Date.now()-exam.startAt)/1000));},500);
@@ -727,9 +736,9 @@ $('examStartBtn').onclick=()=>{
 function renderExam(){
   if(!exam)return;
   const q=exam.qs[exam.idx], answered=Object.keys(exam.ans).length;
-  $('examPos').textContent='第 '+(exam.idx+1)+' / 20 題';
+  $('examPos').textContent='第 '+(exam.idx+1)+' / '+exam.qs.length+' 題';
   $('examAnswered').textContent=answered;
-  $('examProgress').style.width=(answered/20*100)+'%';
+  $('examProgress').style.width=(answered/exam.qs.length*100)+'%';
   $('examBody').innerHTML='<div class="qmeta"><span class="tag">'+esc(q.cat)+'</span>'+typeTag(q)+'<span class="tag">ID '+q.id+'</span></div>'+
     qImgHTML(q)+'<div class="qtext">'+esc(q.q)+'</div><div class="opts">'+
     q.opts.map((_,i)=>optHTML(q,i,{sel:(q.id in exam.ans?exam.ans[q.id]:null),locked:false})).join('')+'</div>';
@@ -740,14 +749,14 @@ function renderExam(){
     '<button data-i="'+i+'" class="'+(qq.id in exam.ans?'answered':'')+(i===exam.idx?' current':'')+'">'+(i+1)+'</button>').join('');
   $('examPalette').querySelectorAll('button').forEach(b=>b.onclick=()=>{exam.idx=Number(b.dataset.i);renderExam();});
   $('examPrevBtn').disabled=exam.idx===0;
-  $('examNextBtn').disabled=exam.idx===19;
+  $('examNextBtn').disabled=exam.idx===exam.qs.length-1;
 }
 $('examPrevBtn').onclick=()=>{if(exam&&exam.idx>0){exam.idx--;renderExam();}};
 $('examNextBtn').onclick=()=>{if(exam&&exam.idx<19){exam.idx++;renderExam();}};
 $('examSubmitBtn').onclick=()=>{
   if(!exam||exam.submitted)return;
-  const unanswered=20-Object.keys(exam.ans).length;
-  if(!confirm(unanswered>0?('還有 '+unanswered+' 題未作答，確定要交卷嗎？'):'20 題已全部作答，確定交卷嗎？'))return;
+  const unanswered=exam.qs.length-Object.keys(exam.ans).length;
+  if(!confirm(unanswered>0?('還有 '+unanswered+' 題未作答，確定要交卷嗎？'):exam.qs.length+' 題已全部作答，確定交卷嗎？'))return;
   exam.submitted=true; clearInterval(exam.timer);
   const seconds=Math.floor((Date.now()-exam.startAt)/1000);
   let correct=0;
@@ -756,9 +765,9 @@ $('examSubmitBtn').onclick=()=>{
     if(ok)correct++;
     if(sel!==null&&currentUser)record.answers[q.id]={sel,correct:ok,ts:Date.now()};
   });
-  const score=correct*5;
+  const score=Math.round(correct/exam.qs.length*100);
   if(currentUser){
-    record.examHistory.unshift({ts:Date.now(),score,correct,seconds,includePlant:!!exam.includePlant});
+    record.examHistory.unshift({ts:Date.now(),score,correct,total:exam.qs.length,seconds,includePlant:!!exam.includePlant});
     record.examHistory=record.examHistory.slice(0,50);
     saveRecord();
   }
@@ -766,7 +775,7 @@ $('examSubmitBtn').onclick=()=>{
   const grade=score>=90?'🏆 非常優秀！':score>=70?'👍 表現不錯':score>=60?'💪 及格了，繼續加油':'📚 多練習錯題，下次會更好';
   $('examResult').innerHTML='<div class="card" style="text-align:center"><div class="muted">模擬考成績</div>'+
     '<div class="score-big">'+score+' 分</div><div>'+grade+'</div>'+
-     '<p class="muted">答對 '+correct+' / 20 題・未作答 '+unanswered+' 題・用時 '+fmtTime(seconds)+'・'+(exam.includePlant?'含植物題':'不含植物題')+'</p>'+
+     '<p class="muted">答對 '+correct+' / '+exam.qs.length+' 題・未作答 '+unanswered+' 題・用時 '+fmtTime(seconds)+'・'+(exam.includePlant?'含植物題':'不含植物題')+'</p>'+
     (!currentUser?'<p class="guest-note">訪客成績與錯題不會保存，登入後才會記錄。</p>':'')+
     '<div class="row" style="justify-content:center"><button class="btn" id="examAgainBtn">再考一次</button>'+
     '<button class="btn ghost" id="examToWrongBtn">去錯題複習</button></div></div>'+
