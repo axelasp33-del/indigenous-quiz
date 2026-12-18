@@ -1179,7 +1179,7 @@ function initGame(){updateMgRank();
   if(e.key==='Escape'&&$('panel-game').classList.contains('active'))exitMiniGame();});
 }
 function startArcheryGame(){
- initGame();mgArrows=[];mgTargets=[];mgScore=0;mgTimeLeft=120;mgSpawnTimer=0;
+ initGame();mgArrows=[];mgTargets=[];mgScore=0;mgTimeLeft=120;mgSpawnTimer=0;mgWeapon='single';mgHolding=false;mgDragging=false;updateMgRank();
  $('mg-score').textContent='0';$('mg-timer').textContent='02:00';
  $('mg-screen-start').style.display='none';$('mg-screen-gameover').style.display='none';
  mgState='PLAYING';enterGameFullscreen();clearInterval(mgTimerInt);
@@ -1210,7 +1210,7 @@ document.addEventListener('fullscreenchange',()=>{
  else if(mgNativeFs){mgNativeFs=false;if($('panel-game').classList.contains('active'))exitMiniGame();}
 });
 function exitMiniGame(){
- clearInterval(mgTimerInt);mgTimeLeft=120;$('mg-timer').textContent='02:00';mgScore=0;$('mg-score').textContent='0';mgState='START';mgDragging=false;mgHolding=false;
+ clearInterval(mgTimerInt);mgTimeLeft=120;$('mg-timer').textContent='02:00';mgScore=0;$('mg-score').textContent='0';mgState='START';mgDragging=false;mgHolding=false;mgWeapon='single';updateMgRank();
  $('mg-screen-start').style.display='flex';$('mg-screen-gameover').style.display='none';
  leaveGameFullscreen();
  switchTab('practice');
