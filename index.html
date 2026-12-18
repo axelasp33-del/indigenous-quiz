@@ -143,10 +143,10 @@ body.gate nav,body.gate main,body.gate #tribeMap,body.gate footer{visibility:hid
 body.game-lock{overflow:hidden}
 #panel-game.game-fullscreen{position:fixed!important;inset:0!important;width:100vw;height:100dvh;z-index:9999;background:#0f172a;padding:.5rem;overflow:hidden}
 #panel-game.game-fullscreen #gameShell{height:100%;display:flex;flex-direction:column;padding:.7rem!important;border-radius:1rem!important}
-#panel-game.game-fullscreen #gameStage{flex:1 1 auto;min-height:0;aspect-ratio:auto!important;margin-top:.6rem!important}
+#panel-game.game-fullscreen #gameStage{flex:0 1 auto;width:min(100%,calc((100dvh - 210px)*16/9));aspect-ratio:16/9!important;margin:.6rem auto 0!important}
 #panel-game:fullscreen{background:#0f172a;padding:.5rem}
 #panel-game:fullscreen #gameShell{height:100%;display:flex;flex-direction:column}
-#panel-game:fullscreen #gameStage{flex:1 1 auto;min-height:0;aspect-ratio:auto!important}
+#panel-game:fullscreen #gameStage{flex:0 1 auto;width:min(100%,calc((100dvh - 210px)*16/9));aspect-ratio:16/9!important;margin:.6rem auto 0!important}
 /* 族群知識卡 */
 .tribe-modal{max-width:560px;max-height:88dvh;overflow:auto}
 .tribe-modal h2{margin:.1rem 0 .2rem}
