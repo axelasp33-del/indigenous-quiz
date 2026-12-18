@@ -602,7 +602,7 @@ function validAccount(s){
   return /^@(1[0-2]|[1-9])\$([1-9]|[12]\d|30)[一-鿿A-Za-z][一-鿿A-Za-z0-9_-]*$/.test(s);
 }
 function updateAccountUI(){
-  $('whoLabel').textContent=currentUser?(isAdmin()?'站長 '+currentUser:currentUser):'訪客練習中';
+  $('whoLabel').textContent=currentUser?(isAdmin()?'站長':currentUser):'訪客練習中';
   $('loginBtn').style.display=currentUser?'none':'';
   $('logoutBtn').style.display=currentUser?'':'none';
   $('adminTabBtn').style.display=isAdmin()?'':'none';
@@ -631,7 +631,7 @@ function openLogin(){
   $('adminEntryBox').style.display='none'; $('adminCodeInput').value='';
   const m=currentUser&&currentUser!==ADMIN?currentUser.match(/^@(\d+)\$(\d+)(.+)$/):null;
   if(m){$('gradeSelect').value=m[1];$('classSelect').value=m[2];$('nicknameInput').value=m[3];}
-  $('loginCancelBtn').textContent=!entered?(currentUser?('以 '+currentUser+' 繼續'):'訪客進入（不登入）'):'取消（訪客練習）';
+  $('loginCancelBtn').textContent=!entered?(currentUser?'繼續使用':'訪客進入（不登入）'):'取消（訪客練習）';
   updateAccountPreview();
   setTimeout(()=>$('gradeSelect').focus(),50);
 }
