@@ -9,12 +9,12 @@
  *
  * POST /api/record  { user, record }            -> 儲存紀錄
  * POST /api/record  { action:'clear', user }    -> 清除單一用戶
- * POST /api/record  { action:'clearAll', admin:'@xel@' } -> 清除全部（站長）
+ * POST /api/record  { action:'clearAll', adminHash:'<hash>' } -> 清除全部（站長）
  * GET  /api/record?user=@6$3小明                -> 取回該用戶紀錄
  * GET  /api/record?list=1                       -> 用戶摘要清單（站長後台）
  */
 
-const ADMIN = '@xel@';
+const ADMIN_HASH = '3ff00ea21b2413f3e357ee690ee9c47e285deb1e2daf5f8b980729ed967abce4';
 const USERS_KEY = 'iq:users';
 const recordKey = user => 'iq:record:' + user;
 
@@ -39,7 +39,7 @@ async function redis(commands) {
 
 function validUser(user) {
   return typeof user === 'string' && user.length >= 2 && user.length <= 40 &&
-    (user === ADMIN || /^@[1-9]\$\d{1,2}[一-鿿A-Za-z][一-鿿A-Za-z0-9_-]*$/.test(user));
+    (user === '__admin__' || /^@[1-9]\$\d{1,2}[一-鿿A-Za-z][一-鿿A-Za-z0-9_-]*$/.test(user));
 }
 
 function summarize(user, record) {
@@ -95,7 +95,7 @@ module.exports = async (req, res) => {
       if (!cfg) return res.status(200).json({ stored: false, reason: 'no-kv-env' });
 
       if (body.action === 'clearAll') {
-        if (body.admin !== ADMIN) return res.status(403).json({ stored: false, error: 'forbidden' });
+        if (body.adminHash !== ADMIN_HASH) return res.status(403).json({ stored: false, error: 'forbidden' });
         const [members] = await redis([['SMEMBERS', USERS_KEY]]);
         const users = Array.isArray(members) ? members : [];
         const commands = users.map(u => ['DEL', recordKey(u)]);

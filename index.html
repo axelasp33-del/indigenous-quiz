@@ -448,7 +448,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 'use strict';
 const $=id=>document.getElementById(id);
 const LETTERS=['A','B','C','D'];
-const ADMIN='@xel@';
+const ADMIN_HASH='3ff00ea21b2413f3e357ee690ee9c47e285deb1e2daf5f8b980729ed967abce4';async function isAdminCode(v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_HASH}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function typeTag(q){return q.sub?'<span class="tag">類型：'+esc(q.sub)+'</span>':'';}
 let toastTimer=null;
@@ -547,7 +547,7 @@ async function startQuestionLoad(){
 }
 
 /* ---------- 帳號與紀錄 ---------- */
-let currentUser=localStorage.getItem('iq_user')||'';
+if(localStorage.getItem('iq_user')&&localStorage.getItem('iq_user').length<10&&!localStorage.getItem('iq_user').includes('$'))localStorage.removeItem('iq_user');let currentUser=localStorage.getItem('iq_user')||'';
 function emptyRecord(){return {answers:{},favorites:[],examHistory:[],updatedAt:0};}
 let record=emptyRecord();
 let guestDone={}; // 訪客本次作答顯示用，不保存、不進錯題/收藏
@@ -596,9 +596,9 @@ async function pullFromServer(){
   }catch(e){lastSyncMsg='無法連線伺服器，紀錄存於本機';}
   updateAccountInfo();
 }
-function isAdmin(){return currentUser===ADMIN;}
+function isAdmin(){return currentUser==='__admin__';}
 function validAccount(s){
-  if(s===ADMIN)return true;
+  if(s==='__admin__')return true;
   return /^@(1[0-2]|[1-9])\$([1-9]|[12]\d|30)[一-鿿A-Za-z][一-鿿A-Za-z0-9_-]*$/.test(s);
 }
 function updateAccountUI(){
@@ -611,7 +611,7 @@ function updateAccountUI(){
 }
 function updateAccountInfo(){
   const el=$('accountInfo'); if(!el)return;
-  el.textContent=currentUser?('目前帳號：'+currentUser+'。錯題自動進錯題複習、收藏自動記錄，登入後自動同步，不用按同步。'+lastSyncMsg)
+  el.textContent=currentUser?('目前帳號：'+(isAdmin()?'站長':currentUser)+'。錯題自動進錯題複習、收藏自動記錄，登入後自動同步，不用按同步。'+lastSyncMsg)
     :'目前為訪客練習，可作答但錯題與收藏不會保存。登入後錯題自動進錯題複習、收藏自動記錄並自動同步。';
 }
 function fillLoginSelects(){
@@ -629,7 +629,7 @@ $('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginCon
 function openLogin(){
   $('loginModal').classList.add('show'); $('loginHint').textContent='';
   $('adminEntryBox').style.display='none'; $('adminCodeInput').value='';
-  const m=currentUser&&currentUser!==ADMIN?currentUser.match(/^@(\d+)\$(\d+)(.+)$/):null;
+  const m=currentUser&&currentUser!=='__admin__'?currentUser.match(/^@(\d+)\$(\d+)(.+)$/):null;
   if(m){$('gradeSelect').value=m[1];$('classSelect').value=m[2];$('nicknameInput').value=m[3];}
   $('loginCancelBtn').textContent=!entered?(currentUser?'繼續使用':'訪客進入（不登入）'):'取消（訪客練習）';
   updateAccountPreview();
@@ -679,9 +679,9 @@ $('adminEntryLink').onclick=()=>{
   if(box.style.display!=='none')setTimeout(()=>$('adminCodeInput').focus(),50);
 };
 $('adminCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginBtn').click();});
-$('adminLoginBtn').onclick=()=>{
-  if($('adminCodeInput').value.trim()!==ADMIN){$('loginHint').textContent='站長代碼不正確。';return;}
-  doLogin(ADMIN);
+$('adminLoginBtn').onclick=async()=>{
+  if(!await isAdminCode($('adminCodeInput').value.trim())){$('loginHint').textContent='站長代碼不正確。';return;}
+  doLogin('__admin__');
 };
 $('logoutBtn').onclick=()=>{
   currentUser=''; localStorage.removeItem('iq_user');
@@ -1112,7 +1112,7 @@ $('admClearServerBtn').onclick=async()=>{
   if(!confirm('確定清除伺服器上所有用戶紀錄？此動作無法復原。'))return;
   try{
     const res=await fetch('/api/record',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'clearAll',admin:ADMIN})});
+      body:JSON.stringify({action:'clearAll',adminHash:ADMIN_HASH})});
     const data=await res.json().catch(()=>({}));
     serverUsers=[]; renderAdmin();
     toast(data.stored?'伺服器紀錄已清除':'伺服器未設定 KV，無紀錄可清除');
