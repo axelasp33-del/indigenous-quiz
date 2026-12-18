@@ -147,6 +147,12 @@ body.game-lock{overflow:hidden}
 #panel-game:fullscreen{background:#0f172a;padding:.5rem}
 #panel-game:fullscreen #gameShell{height:100%;display:flex;flex-direction:column}
 #panel-game:fullscreen #gameStage{flex:0 1 auto;width:min(100%,calc((100dvh - 210px)*16/9));aspect-ratio:16/9!important;margin:.6rem auto 0!important}
+/* 直向手機舞台較矮：開始畫面壓縮，確保「開始狩獵」不用捲動就看得到 */
+#panel-game.game-fullscreen #mg-screen-start,#panel-game:fullscreen #mg-screen-start{gap:.35rem!important;padding:.5rem!important;justify-content:center!important;overflow:hidden!important}
+#panel-game.game-fullscreen #mg-screen-start>div:first-child,#panel-game:fullscreen #mg-screen-start>div:first-child{display:none!important}
+#panel-game.game-fullscreen #mg-screen-start>div:nth-child(2),#panel-game:fullscreen #mg-screen-start>div:nth-child(2){font-size:1.05rem!important}
+#panel-game.game-fullscreen #mg-screen-start>div:nth-child(3),#panel-game:fullscreen #mg-screen-start>div:nth-child(3){font-size:.72rem!important;line-height:1.35!important}
+#panel-game.game-fullscreen #mg-screen-start button,#panel-game:fullscreen #mg-screen-start button{flex:0 0 auto;padding:.65rem 1.8rem!important}
 /* 族群知識卡 */
 .tribe-modal{max-width:560px;max-height:88dvh;overflow:auto}
 .tribe-modal h2{margin:.1rem 0 .2rem}
