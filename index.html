@@ -703,7 +703,7 @@ function switchTab(name){
   if(name==='wrong')renderWrong();
   if(name==='search')doSearch();
   if(name==='admin'&&isAdmin())renderAdmin();
-  if(name==='game'){initGame();}else if($('panel-game').classList.contains('game-fullscreen'))leaveGameFullscreen();
+  if(name==='game'){initGame();enterGameFullscreen();}else if($('panel-game').classList.contains('game-fullscreen'))leaveGameFullscreen();
 }
 document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
@@ -1193,7 +1193,7 @@ document.addEventListener('fullscreenchange',()=>{
  else if(mgNativeFs){mgNativeFs=false;if($('panel-game').classList.contains('active'))exitMiniGame();}
 });
 function exitMiniGame(){
- clearInterval(mgTimerInt);mgState='START';mgDragging=false;
+ clearInterval(mgTimerInt);mgTimeLeft=120;$('mg-timer').textContent='02:00';mgScore=0;$('mg-score').textContent='0';mgState='START';mgDragging=false;
  $('mg-screen-start').style.display='flex';$('mg-screen-gameover').style.display='none';
  leaveGameFullscreen();
  switchTab('practice');
