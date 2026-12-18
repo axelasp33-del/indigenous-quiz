@@ -141,7 +141,7 @@ body.gate nav,body.gate main,body.gate #tribeMap,body.gate footer{visibility:hid
 .load-status{font-size:.85em;color:var(--muted);margin:.35rem 0 0}
 /* 射箭遊戲全螢幕（原生 Fullscreen + iPhone CSS 全螢幕備援） */
 body.game-lock{overflow:hidden}
-#panel-game.game-fullscreen{position:fixed;inset:0;z-index:80;background:#0f172a;padding:.5rem;overflow:hidden}
+#panel-game.game-fullscreen{position:fixed!important;inset:0!important;width:100vw;height:100dvh;z-index:9999;background:#0f172a;padding:.5rem;overflow:hidden}
 #panel-game.game-fullscreen #gameShell{height:100%;display:flex;flex-direction:column;padding:.7rem!important;border-radius:1rem!important}
 #panel-game.game-fullscreen #gameStage{flex:1 1 auto;min-height:0;aspect-ratio:auto!important;margin-top:.6rem!important}
 #panel-game:fullscreen{background:#0f172a;padding:.5rem}
@@ -1139,7 +1139,7 @@ const mgTargetTypes=[
  {name:'老虎',score:8,color:'#f97316',radius:62,icon:'🐅',speedFactor:0.6}];
 
 function mgRank(){return mgScore>=150?['資深長老頭目',['single','double','spear','pistol','rifle']]:mgScore>=100?['頭目',['single','double','spear','pistol']]:mgScore>=50?['特級戰士',['double','spear']]:['英勇戰士',['single','double']];}
-function updateMgRank(){const [name,weapons]=mgRank();const el=$('mg-rank');if(el)el.textContent=name+'｜武器：'+mgWeapon;
+function updateMgRank(){const [name,weapons]=mgRank();const el=$('mg-rank');if(el)el.textContent=name+'｜武器：'+({single:'單箭',double:'雙箭',spear:'長矛',pistol:'手槍',rifle:'長槍'}[mgWeapon]);
  const box=$('mg-weapons');if(box)box.innerHTML=weapons.map(w=>'<button type="button" onclick="mgWeapon=\''+w+'\';updateMgRank()" style="padding:.3rem .6rem;border-radius:999px">'+({single:'單箭',double:'雙箭',spear:'長矛',pistol:'手槍',rifle:'長槍'}[w])+'</button>').join('');}
 function initGame(){updateMgRank();
  if(mgInited)return;mgInited=true;
