@@ -297,7 +297,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
    </div>
   </div>
   <div id="gameStage" style="position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(to bottom,#0c4a6e,#022c22,#064e3b);border-radius:1rem;overflow:hidden;border:1px solid #334155;margin-top:1rem">
-   <canvas id="archeryCanvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:crosshair;touch-action:none"></canvas>
+   <div id="mg-rank" style="font-weight:700;margin:.4rem 0">英勇戰士</div><div id="mg-weapons" style="display:flex;gap:.4rem;flex-wrap:wrap"></div><canvas id="archeryCanvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:crosshair;touch-action:none"></canvas>
    <div id="mg-screen-start" style="position:absolute;inset:0;background:rgba(2,6,23,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.2rem;text-align:center;z-index:2">
     <div style="font-size:2.2rem">🏹</div>
     <div style="font-size:1.4rem;font-weight:800">山林獵場挑戰賽</div>
@@ -703,7 +703,7 @@ function switchTab(name){
   if(name==='wrong')renderWrong();
   if(name==='search')doSearch();
   if(name==='admin'&&isAdmin())renderAdmin();
-  if(name==='game'){initGame();enterGameFullscreen();}else if($('panel-game').classList.contains('game-fullscreen'))leaveGameFullscreen();
+  if(name==='game'){initGame();}else if($('panel-game').classList.contains('game-fullscreen'))leaveGameFullscreen();
 }
 document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
@@ -1130,14 +1130,18 @@ function afterQuestionsChanged(){
 
 /* ---------- 輕鬆小遊戲：原住民神射手（原版移植） ---------- */
 let mgState='START',mgScore=0,mgTimeLeft=120,mgTimerInt=null,mgInited=false;
-const mgArcher={x:100,y:270};let mgArrows=[],mgTargets=[],mgSpawnTimer=0,mgDragging=false,mgDragCur=null;
+const mgArcher={x:100,y:270};let mgWeapon='single';let mgArrows=[],mgTargets=[],mgSpawnTimer=0,mgDragging=false,mgDragCur=null;
 const mgTargetTypes=[
  {name:'香蕉',score:1,color:'#eab308',radius:32,icon:'🍌',speedFactor:1.1},
  {name:'西瓜',score:2,color:'#ef4444',radius:40,icon:'🍉',speedFactor:1.0},
  {name:'山豬',score:3,color:'#78716c',radius:48,icon:'🐗',speedFactor:0.85},
  {name:'熊',score:5,color:'#451a03',radius:56,icon:'🐻',speedFactor:0.7},
  {name:'老虎',score:8,color:'#f97316',radius:62,icon:'🐅',speedFactor:0.6}];
-function initGame(){
+
+function mgRank(){return mgScore>=150?['資深長老頭目',['single','double','spear','pistol','rifle']]:mgScore>=100?['頭目',['single','double','spear','pistol']]:mgScore>=50?['特級戰士',['double','spear']]:['英勇戰士',['single','double']];}
+function updateMgRank(){const [name,weapons]=mgRank();const el=$('mg-rank');if(el)el.textContent=name+'｜武器：'+mgWeapon;
+ const box=$('mg-weapons');if(box)box.innerHTML=weapons.map(w=>'<button type="button" onclick="mgWeapon=\''+w+'\';updateMgRank()" style="padding:.3rem .6rem;border-radius:999px">'+({single:'單箭',double:'雙箭',spear:'長矛',pistol:'手槍',rifle:'長槍'}[w])+'</button>').join('');}
+function initGame(){updateMgRank();
  if(mgInited)return;mgInited=true;
  const canvas=$('archeryCanvas');
  const pos=e=>{const r=canvas.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
@@ -1148,7 +1152,7 @@ function initGame(){
   const dx=mgArcher.x-mgDragCur.x,dy=mgArcher.y-mgDragCur.y;
   const power=Math.min(Math.hypot(dx,dy),150);
   if(power>15&&mgState==='PLAYING'){const a=Math.atan2(dy,dx);
-   mgArrows.push({x:mgArcher.x,y:mgArcher.y,vx:Math.cos(a)*power*0.12,vy:Math.sin(a)*power*0.12});}};
+   const shots=mgWeapon==='double'?[-0.06,0.06]:[0];shots.forEach(off=>mgArrows.push({x:mgArcher.x,y:mgArcher.y,vx:Math.cos(a+off)*power*(mgWeapon==='pistol'||mgWeapon==='rifle'?0.3:0.12),vy:Math.sin(a+off)*power*(mgWeapon==='pistol'||mgWeapon==='rifle'?0.3:0.12),kind:mgWeapon}));}};
  canvas.addEventListener('mousedown',down);canvas.addEventListener('mousemove',move);
  window.addEventListener('mouseup',up);
  canvas.addEventListener('touchstart',down,{passive:false});
@@ -1161,14 +1165,14 @@ function startArcheryGame(){
  initGame();mgArrows=[];mgTargets=[];mgScore=0;mgTimeLeft=120;mgSpawnTimer=0;
  $('mg-score').textContent='0';$('mg-timer').textContent='02:00';
  $('mg-screen-start').style.display='none';$('mg-screen-gameover').style.display='none';
- mgState='PLAYING';clearInterval(mgTimerInt);
+ mgState='PLAYING';enterGameFullscreen();clearInterval(mgTimerInt);
  mgTimerInt=setInterval(()=>{mgTimeLeft--;
   $('mg-timer').textContent=String(Math.floor(Math.max(mgTimeLeft,0)/60)).padStart(2,'0')+':'+String(Math.max(mgTimeLeft,0)%60).padStart(2,'0');
   if(mgTimeLeft<=0){clearInterval(mgTimerInt);endArcheryGame();}},1000);
  requestAnimationFrame(archeryGameLoop);
 }
 function endArcheryGame(){
- mgState='GAMEOVER';$('mg-res-score').textContent=mgScore;
+ mgState='GAMEOVER';leaveGameFullscreen();$('mg-res-score').textContent=mgScore;
  $('mg-res-rank').textContent=mgScore>=120?'部落大酋長・神射手':mgScore>=70?'資深勇士':mgScore>=30?'優秀獵人':'實習獵人';
  const o=$('mg-screen-gameover');o.style.display='flex';
 }
@@ -1212,7 +1216,7 @@ function archeryGameLoop(){
  for(let i=mgArrows.length-1;i>=0;i--){let hit=false;
   for(let j=mgTargets.length-1;j>=0;j--){const t=mgTargets[j];
    if(Math.hypot(mgArrows[i].x-t.x,mgArrows[i].y-t.y)<t.type.radius+10){
-    mgScore+=t.type.score;$('mg-score').textContent=mgScore;
+    mgScore+=t.type.score;$('mg-score').textContent=mgScore;updateMgRank();
     mgTargets.splice(j,1);hit=true;break;}}
   if(hit)mgArrows.splice(i,1);}
  drawArcheryGame();requestAnimationFrame(archeryGameLoop);
@@ -1247,7 +1251,7 @@ function drawArcher(ctx){
  ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(x-2,y-50,16,Math.PI*0.95,Math.PI*2.05);ctx.fill();
  ctx.strokeStyle='#dc2626';ctx.lineWidth=6;
  ctx.beginPath();ctx.moveTo(x-16,y-52);ctx.lineTo(x+16,y-54);ctx.stroke();
- ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(x+8,y-43,2.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(x+8,y-43,2.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f59e0b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-8,y-56);ctx.lineTo(x-22,y-84);ctx.stroke();ctx.fillStyle='#0ea5e9';ctx.beginPath();ctx.ellipse(x-24,y-88,6,14,-0.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x-14,y-10+i*12);ctx.lineTo(x+12,y-10+i*12);ctx.stroke();}
  /* 後手拉弦、前手握弓 */
  ctx.strokeStyle='#f2c29b';ctx.lineWidth=9;
  ctx.beginPath();ctx.moveTo(x+6,y-18);ctx.lineTo(nock.x,nock.y);ctx.stroke();
@@ -1281,7 +1285,7 @@ function drawArcher(ctx){
 function drawArcheryGame(){
  const canvas=$('archeryCanvas'),ctx=canvas.getContext('2d');
  ctx.clearRect(0,0,960,540);
- ctx.fillStyle='#064e3b';ctx.beginPath();ctx.moveTo(0,540);ctx.lineTo(0,420);
+ const grd=ctx.createLinearGradient(0,0,0,540);grd.addColorStop(0,'#7dd3fc');grd.addColorStop(.6,'#fef3c7');grd.addColorStop(1,'#064e3b');ctx.fillStyle=grd;ctx.fillRect(0,0,960,540);ctx.fillStyle='#064e3b';ctx.beginPath();ctx.moveTo(0,540);ctx.lineTo(0,420);
  ctx.quadraticCurveTo(320,340,960,440);ctx.lineTo(960,540);ctx.closePath();ctx.fill();
  drawArcher(ctx);
  if(mgDragging&&mgDragCur){
