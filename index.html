@@ -63,8 +63,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .login-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .login-grid .full{grid-column:1/-1}
 .modal select{width:100%}
-.account-preview{background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:.55rem .8rem;margin:.7rem 0;font-weight:700;word-break:break-all}
-.account-preview span{color:var(--accent)}
 .admin-link{background:none;border:none;color:var(--muted);font-size:.85em;text-decoration:underline;padding:.2rem 0}
 .guest-note{margin-top:.5rem;color:var(--muted);font-size:.9em}
 .opts{display:grid;gap:.55rem}
@@ -428,7 +426,6 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
       <div class="full"><label class="f" for="nicknameInput">暱稱</label>
       <input id="nicknameInput" placeholder="例：小明 或 Amy" autocomplete="off" maxlength="20"></div>
     </div>
-    <div class="account-preview">你的帳號：<span id="accountPreview">@年級$班暱稱</span></div>
     <div class="hint" id="loginHint"></div>
     <div class="row">
       <button class="btn" id="loginConfirmBtn">登入／註冊</button>
@@ -627,14 +624,7 @@ function composedAccount(){
   const g=$('gradeSelect').value, c=$('classSelect').value, nick=$('nicknameInput').value.trim();
   return (g&&c&&nick)?'@'+g+'$'+c+nick:'';
 }
-function updateAccountPreview(){
-  const g=$('gradeSelect').value||'年級', c=$('classSelect').value||'班';
-  const nick=$('nicknameInput').value.trim()||'暱稱';
-  $('accountPreview').textContent='@'+g+'$'+c+nick;
-}
-fillLoginSelects(); updateAccountPreview();
-['gradeSelect','classSelect'].forEach(id=>$(id).addEventListener('change',updateAccountPreview));
-$('nicknameInput').addEventListener('input',updateAccountPreview);
+fillLoginSelects();
 $('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginConfirmBtn').click();});
 function openLogin(){
   $('loginModal').classList.add('show'); $('loginHint').textContent='';
