@@ -112,8 +112,13 @@ mark{background:var(--gold);color:#2b2118;border-radius:3px;padding:0 1px}
 #gameStage{flex:1 1 auto;min-height:58dvh;width:100%}
 .mg-weapons svg{width:20px;height:20px}
 .mg-weapons button{padding:.22rem .05rem!important;font-size:.68rem!important;gap:0!important;border-radius:.55rem!important}
-#mg-howto{flex:0 0 auto}
-#mg-howto summary{cursor:pointer;font-weight:700;color:#fff;font-size:.75rem}
+#mg-howto{flex:0 1 auto;min-height:0}
+#mg-howto summary{cursor:pointer;font-weight:700;color:#fff;font-size:.9rem;padding:.15rem 0}
+#mg-howto-body{max-height:30dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:.92rem;line-height:1.7;padding:.35rem .2rem .35rem 0;scrollbar-width:thin;scrollbar-color:#f59e0b #1e293b}
+#mg-howto-body::-webkit-scrollbar{width:8px}
+#mg-howto-body::-webkit-scrollbar-thumb{background:#f59e0b;border-radius:99px}
+#mg-howto-body::-webkit-scrollbar-track{background:#1e293b;border-radius:99px}
+#gameShell:has(#mg-howto[open]) #gameStage{min-height:40dvh}
 #mg-rank{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mg-start-rank{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .power-wrap{height:14px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin-top:.6rem}
@@ -339,9 +344,16 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
    </div>
   </div>
   <!-- 遊戲框下面：玩法說明 -->
-  <details id="mg-howto" style="font-size:.75rem;color:#cbd5e1;line-height:1.55;background:rgba(30,41,59,.6);border:1px solid #334155;border-radius:.6rem;padding:.35rem .6rem">
-   <summary>玩法說明：弓箭拖曳放箭，槍矛按住發射（點開看分數）</summary>
-   每局 2 分鐘。長矛／手槍／長槍按住人物連續發射，上下滑動調整射界。香蕉1分｜西瓜2分｜山豬3分｜熊5分｜老虎8分。升級只在結算判定，一場最多升一級：50分升特級戰士、100分升頭目、150分升資深長老頭目，逐級升級解鎖新武器。
+  <details id="mg-howto" style="color:#cbd5e1;background:rgba(30,41,59,.6);border:1px solid #334155;border-radius:.6rem;padding:.45rem .7rem">
+   <summary>玩法說明：弓箭拖曳放箭，槍矛按住發射（點開看分數，可捲動）</summary>
+   <div id="mg-howto-body">
+   <p style="margin:.2rem 0">每局 2 分鐘。弓箭：點擊並向後拖曳拉弓瞄準，放開即射箭。</p>
+   <p style="margin:.2rem 0">長矛／手槍／長槍：按住人物連續發射，上下滑動調整射界。長矛按住連續投擲；手槍按住同時 3 發散射；長槍按住同時 6 發散射。</p>
+   <p style="margin:.2rem 0">目標分數：香蕉 1 分｜西瓜 2 分｜山豬 3 分｜熊 5 分｜老虎 8 分。</p>
+   <p style="margin:.2rem 0">升級只在結算判定，一場最多升一級：單場 50 分升特級戰士、100 分升頭目、150 分升資深長老頭目，逐級升級解鎖新武器。</p>
+   <p style="margin:.2rem 0">開局只有單箭；特級戰士解鎖雙箭與長矛，頭目解鎖手槍，資深長老頭目解鎖長槍。</p>
+   <p style="margin:.2rem 0">按上方「離開」或 ESC 返回題庫。</p>
+   </div>
   </details>
  </div>
 </section>
