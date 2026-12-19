@@ -151,7 +151,7 @@ body.game-lock{overflow:hidden}
 #panel-game:fullscreen #gameShell{height:100%;display:flex;flex-direction:column}
 #panel-game:fullscreen #gameStage{flex:0 1 auto;width:min(100%,calc((100dvh - 210px)*16/9));aspect-ratio:16/9!important;margin:.6rem auto 0!important}
 /* 直向手機舞台較矮：開始畫面壓縮，確保「開始狩獵」不用捲動就看得到 */
-#panel-game.game-fullscreen #mg-screen-start,#panel-game:fullscreen #mg-screen-start{gap:.35rem!important;padding:.5rem!important;justify-content:center!important;overflow:hidden!important}
+#panel-game.game-fullscreen #mg-screen-start,#panel-game:fullscreen #mg-screen-start,#panel-game.game-fullscreen #mg-screen-gameover,#panel-game:fullscreen #mg-screen-gameover{gap:.35rem!important;padding:.5rem!important;justify-content:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
 #panel-game.game-fullscreen #mg-screen-start>div:first-child,#panel-game:fullscreen #mg-screen-start>div:first-child{display:none!important}
 #panel-game.game-fullscreen #mg-screen-start>div:nth-child(2),#panel-game:fullscreen #mg-screen-start>div:nth-child(2){font-size:1.05rem!important}
 #panel-game.game-fullscreen #mg-screen-start>div:nth-child(3),#panel-game:fullscreen #mg-screen-start>div:nth-child(3){font-size:.72rem!important;line-height:1.35!important}
@@ -305,21 +305,21 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
     <button type="button" onclick="exitMiniGame()" style="background:#334155;color:#fff;border:0;padding:.55rem .8rem;border-radius:.7rem;font-size:.75rem;font-weight:700;cursor:pointer">離開遊戲 (ESC)</button>
    </div>
   </div>
-  <div id="mg-rank" style="font-weight:700;margin:.6rem 0">英勇戰士</div><div id="mg-weapons" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.4rem"></div><div id="gameStage" style="position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(to bottom,#0c4a6e,#022c22,#064e3b);border-radius:1rem;overflow:hidden;border:1px solid #334155;margin-top:1rem">
+  <div id="mg-rank" style="font-weight:700;margin:.6rem 0">英勇戰士</div><div id="gameStage" style="position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(to bottom,#0c4a6e,#022c22,#064e3b);border-radius:1rem;overflow:hidden;border:1px solid #334155;margin-top:1rem">
    <canvas id="archeryCanvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:crosshair;touch-action:none"></canvas>
-   <div id="mg-screen-start" style="position:absolute;inset:0;overflow:auto;background:rgba(2,6,23,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.2rem;text-align:center;z-index:2">
+   <div id="mg-screen-start" style="position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(2,6,23,.85);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.55rem;padding:.8rem;text-align:center;z-index:2">
     <div style="font-size:1.5rem">🏹</div>
     <div style="font-size:1.4rem;font-weight:800">山林獵場挑戰賽</div>
     <div style="font-size:.85rem;color:#cbd5e1;line-height:1.7">規則：每局 2 分鐘。點擊並向後拖曳拉弓瞄準，放開即射箭！<br>香蕉(1分) ｜ 西瓜(2分) ｜ 山豬(3分) ｜ 熊(5分) ｜ 老虎(8分)</div>
-    <canvas id="mg-avatar-start" class="mg-avatar" width="160" height="160" style="width:96px;height:96px" aria-label="目前等級 pixel 原住民頭像"></canvas>
+    <canvas id="mg-avatar-start" class="mg-avatar" width="160" height="160" style="width:72px;height:72px;flex:0 0 auto" aria-label="目前等級 pixel 原住民頭像"></canvas>
     <div id="mg-start-rank" style="font-size:.85rem;color:#fbbf24;font-weight:700"></div>
     <div style="font-size:.78rem;color:#94a3b8">選擇武器（升級解鎖更多武器）</div>
     <div id="mg-weapons-start" style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center"></div>
     <button type="button" onclick="startArcheryGame()" style="background:linear-gradient(to right,#ea580c,#d97706);color:#fff;border:0;padding:.8rem 2rem;border-radius:.8rem;font-weight:800;cursor:pointer">開始狩獵</button>
    </div>
-   <div id="mg-screen-gameover" style="position:absolute;inset:0;overflow:auto;background:rgba(2,6,23,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;padding:1.2rem;text-align:center;z-index:2">
+   <div id="mg-screen-gameover" style="position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(2,6,23,.92);display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:.55rem;padding:.8rem;text-align:center;z-index:2">
     <div style="font-size:1.4rem;font-weight:800">時間到！狩獵結算</div>
-    <canvas id="mg-avatar-over" class="mg-avatar" width="160" height="160" style="width:144px;height:144px" aria-label="結算等級 pixel 原住民頭像"></canvas>
+    <canvas id="mg-avatar-over" class="mg-avatar" width="160" height="160" style="width:112px;height:112px;flex:0 0 auto" aria-label="結算等級 pixel 原住民頭像"></canvas>
     <div id="mg-over-rank" style="font-size:1.25rem;font-weight:900;color:#fbbf24"></div>
     <div style="background:#0f172a;border:1px solid #334155;padding:1.1rem;border-radius:.8rem;width:100%;max-width:18rem">
      <div style="display:flex;justify-content:space-between"><span>最終總得分</span><b id="mg-res-score" style="color:#34d399;font-family:monospace;font-size:1.3rem">0</b></div>
@@ -1154,7 +1154,7 @@ const mgTargetTypes=[
  {name:'熊',score:5,color:'#451a03',radius:56,icon:'🐻',speedFactor:0.7},
  {name:'老虎',score:8,color:'#f97316',radius:62,icon:'🐅',speedFactor:0.6}];
 
-const MG_RANKS=[{name:'英勇戰士',need:0,weapons:['single','double']},{name:'特級戰士',need:50,weapons:['single','double','spear']},{name:'頭目',need:100,weapons:['single','double','spear','pistol']},{name:'資深長老頭目',need:150,weapons:['single','double','spear','pistol','rifle']}];
+const MG_RANKS=[{name:'英勇戰士',need:0,weapons:['single']},{name:'特級戰士',need:50,weapons:['single','double','spear']},{name:'頭目',need:100,weapons:['single','double','spear','pistol']},{name:'資深長老頭目',need:150,weapons:['single','double','spear','pistol','rifle']}];
 let mgLastLevelUp=false;let mgRankLevel=Math.min(3,Math.max(0,parseInt(localStorage.getItem('iq_mg_rank')||'0',10)||0));
 mgWeapon=localStorage.getItem('iq_mg_weapon')||'single';
 function mgRank(){const r=MG_RANKS[mgRankLevel];return [r.name,r.weapons];}
@@ -1210,15 +1210,15 @@ function mgDrawPixelAvatar(canvas,level,leveledUp){
 }
 function updateMgRank(){const [name,weapons]=mgRank();if(!weapons.includes(mgWeapon))mgWeapon=weapons[0];
  const el=$('mg-rank');if(el)el.textContent=name+'｜武器：'+MG_WNAME[mgWeapon]+'（'+MG_HINT[mgWeapon]+'）';
- const sr=$('mg-start-rank');if(sr)sr.textContent='目前等級：'+name+(mgRankLevel<3?'（單場 '+MG_RANKS[mgRankLevel+1].need+' 分升級'+MG_RANKS[mgRankLevel+1].name+'）':'（最高等級）');
+ const sr=$('mg-start-rank');if(sr)sr.textContent='目前等級：'+name+(mgRankLevel===0?'（最低等級，開局只有單箭）':'（已保存進度）')+(mgRankLevel<3?'｜下一級：單場得 '+MG_RANKS[mgRankLevel+1].need+' 分，結算後升級為'+MG_RANKS[mgRankLevel+1].name:'｜已是最高等級');
  /* 等級單一來源：開始/遊戲中/結束畫面全部顯示同一個等級名稱與頭像 */
  const rr=$('mg-res-rank');if(rr)rr.textContent=name;
  const orr=$('mg-over-rank');if(orr)orr.textContent=name;
  mgDrawPixelAvatar($('mg-avatar-start'),mgRankLevel,false);
  mgDrawPixelAvatar($('mg-avatar-over'),mgRankLevel,mgLastLevelUp);
- const btns=weapons.map(w=>'<button type="button" onclick="mgSelectWeapon(\''+w+'\')" style="display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.45rem .7rem;border-radius:.8rem;border:2px solid '+(w===mgWeapon?'#f97316':'#cbd5e1')+';background:'+(w===mgWeapon?'#f97316':'#fff')+';color:'+(w===mgWeapon?'#fff':'#0369a1')+';font-weight:700;cursor:pointer">'+MG_WICON[w]+'<span>'+MG_WNAME[w]+'</span></button>').join('');
- ['mg-weapons','mg-weapons-start','mg-weapons-over'].forEach(id=>{const box=$(id);if(box)box.innerHTML=btns;});
- const top=$('mg-weapons');if(top)top.style.display=(mgState==='PLAYING')?'none':'flex';}
+ const btns=['single','double','spear','pistol','rifle'].map(w=>{const un=weapons.includes(w);const needRank=MG_RANKS.find(r=>r.weapons.includes(w));
+  return '<button type="button" '+(un?'onclick="mgSelectWeapon(\''+w+'\')"':'disabled aria-disabled="true" title="升級到'+needRank.name+'解鎖"')+' style="display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .55rem;border-radius:.8rem;border:2px solid '+(w===mgWeapon?'#f97316':'#cbd5e1')+';background:'+(w===mgWeapon?'#f97316':un?'#fff':'#1e293b')+';color:'+(w===mgWeapon?'#fff':un?'#0369a1':'#64748b')+';font-weight:700;cursor:'+(un?'pointer':'not-allowed')+';opacity:'+(un?'1':'.65')+'">'+MG_WICON[w]+'<span>'+(un?MG_WNAME[w]:'🔒'+MG_WNAME[w])+'</span>'+(un?'':'<span style="font-size:.6rem;font-weight:400">'+needRank.name+'解鎖</span>')+'</button>';}).join('');
+ ['mg-weapons-start','mg-weapons-over'].forEach(id=>{const box=$(id);if(box)box.innerHTML=btns;});}
 function mgFireHold(){const now=performance.now();
  const cfg={spear:{rate:180,count:1,spread:0,speed:17},pistol:{rate:340,count:3,spread:0.13,speed:26},rifle:{rate:430,count:6,spread:0.075,speed:30}}[mgWeapon];
  if(!cfg||now-mgLastShot<cfg.rate)return;mgLastShot=now;
@@ -1271,7 +1271,7 @@ function endArcheryGame(){
  const lu=$('mg-levelup');
  if(lu){lu.style.display='block';
   lu.textContent=leveledUp?'🎉 升級！'+MG_RANKS[mgRankLevel].name+'，新武器已解鎖，選好下一場武器'
-   :'目前等級：'+MG_RANKS[mgRankLevel].name+(mgRankLevel<3?'（單場 '+MG_RANKS[mgRankLevel+1].need+' 分升級'+MG_RANKS[mgRankLevel+1].name+'）':'（最高等級）');}
+   :'目前等級：'+MG_RANKS[mgRankLevel].name+(mgRankLevel<3?'｜下一級：單場得 '+MG_RANKS[mgRankLevel+1].need+' 分，結算後升級為'+MG_RANKS[mgRankLevel+1].name:'｜已是最高等級');}
  const o=$('mg-screen-gameover');o.style.display='flex';
 }
 let mgNativeFs=false;
