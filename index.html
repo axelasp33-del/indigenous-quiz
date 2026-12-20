@@ -47,6 +47,8 @@ button{font-family:inherit;cursor:pointer;white-space:nowrap}
 input,select,textarea{font-family:inherit;font-size:1em;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.5rem .7rem}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.q-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;align-items:stretch}
+.q-nav .btn{min-width:0;width:100%;padding:.55rem .25rem;text-align:center;white-space:nowrap;overflow:visible;font-size:clamp(.92em,4vw,1em)}
 .spacer{flex:1}
 .muted{color:var(--muted);font-size:.9em}
 .stats{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
@@ -238,10 +240,9 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
     <div class="load-status" id="loadStatus"></div>
     <div id="practiceBody"><p class="muted">登入或訪客進入後載入題目…</p></div>
     <div class="hint" id="practiceHint"></div>
-    <div class="row" style="margin-top:.4rem">
+    <div class="q-nav" style="margin-top:.4rem">
       <button class="btn ghost" id="prevBtn">← 上一題</button>
       <button class="btn" id="submitBtn">送出答案</button>
-      <span class="spacer"></span>
       <button class="btn ghost" id="nextBtn">下一題 →</button>
     </div>
   </div>
