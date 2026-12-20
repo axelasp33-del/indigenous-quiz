@@ -765,10 +765,21 @@ function renderStats(){
 /* ---------- 自主練習 ---------- */
 let practiceCat='全部', practiceIdx=0, pendingSel={}, practiceTribe='';
 const PLANT_CAT='原住民植物認識';
+function spreadSamePlant(list){
+  // 同一植物（同 img）兩題不可相鄰：把第二題往後挪到不同植物之後
+  const seen=new Set(), first=[], dup=[];
+  list.forEach(q=>{
+    if(q.img&&seen.has(q.img))dup.push(q);
+    else{if(q.img)seen.add(q.img);first.push(q);}
+  });
+  // 邊界同植物時把 dup 首題挪到尾端
+  if(first.length&&dup.length&&first[first.length-1].img===dup[0].img&&dup.length>1)dup.push(dup.shift());
+  return first.concat(dup);
+}
 function filteredQuestions(){
   let list=practiceCat==='全部'?questions:questions.filter(q=>q.cat===practiceCat);
   if(practiceTribe)list=list.filter(q=>(q.q+' '+q.opts.join(' ')+' '+(q.exp||'')).includes(practiceTribe));
-  return list;
+  return spreadSamePlant(list);
 }
 function renderCats(){
   const counts={},order=[];
@@ -886,7 +897,7 @@ $('examStartBtn').onclick=()=>{
   const pool=questions.filter(q=>includePlant||q.cat!==PLANT_CAT);
   if(pool.length<count){toast('可抽題目不足 '+count+' 題，無法考試');return;}
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  exam={qs:pool.slice(0,count),idx:0,ans:{},startAt:Date.now(),timer:null,submitted:false,includePlant};
+  exam={qs:spreadSamePlant(pool.slice(0,count)),idx:0,ans:{},startAt:Date.now(),timer:null,submitted:false,includePlant};
   $('examTotal').textContent=count;
   $('examStart').style.display='none'; $('examResult').style.display='none'; $('examRun').style.display='';
   clearInterval(exam.timer);
