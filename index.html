@@ -121,13 +121,13 @@ mark{background:var(--gold);color:#2b2118;border-radius:3px;padding:0 1px}
 .mg-weapons svg{width:20px;height:20px}
 .mg-weapons button{padding:.22rem .05rem!important;font-size:.68rem!important;gap:0!important;border-radius:.55rem!important}
 #mg-howto{flex:0 1 auto;min-height:0}
-#mg-howto summary{cursor:pointer;font-weight:700;color:#fff;font-size:.9rem;padding:.15rem 0}
-#mg-howto-body{max-height:30dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:.92rem;line-height:1.7;padding:.35rem .2rem .35rem 0;scrollbar-width:thin;scrollbar-color:#f59e0b #1e293b}
+#mg-howto summary{cursor:pointer;font-weight:800;color:#fff;font-size:1.05rem;line-height:1.5;padding:.45rem 0}
+#mg-howto-body{max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:1rem;line-height:1.8;padding:.5rem .35rem .5rem 0;scrollbar-width:thin;scrollbar-color:#f59e0b #1e293b}
 #mg-howto-body::-webkit-scrollbar{width:8px}
 #mg-howto-body::-webkit-scrollbar-thumb{background:#f59e0b;border-radius:99px}
 #mg-howto-body::-webkit-scrollbar-track{background:#1e293b;border-radius:99px}
 #gameShell:has(#mg-howto[open]) #gameStage{min-height:40dvh}
-#mg-rank{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mg-rank{font-size:.98rem;line-height:1.5;white-space:normal;overflow:visible}
 #mg-start-rank{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .power-wrap{height:14px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin-top:.6rem}
 #powerBar{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .05s}
@@ -316,12 +316,12 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 <section class="panel" id="panel-game">
  <div id="gameShell" style="background:#0f172a;padding:.9rem;border-radius:1.5rem;border:1px solid #334155;color:#fff">
   <!-- 遊戲框上面：標題、時間、得分、等級、武器選擇、開始 -->
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;background:rgba(30,41,59,.85);padding:.3rem .55rem;border-radius:.7rem;border:1px solid #334155;flex-wrap:nowrap">
-   <div style="font-weight:800;font-size:.88rem;white-space:nowrap">🏹 神射手大挑戰</div>
-   <div style="display:flex;gap:.35rem;align-items:center;font-size:.8rem">
-    <span>⏱ <b id="mg-timer" style="color:#fb923c;font-family:monospace">02:00</b></span>
-    <span>得分 <b id="mg-score" style="color:#34d399;font-family:monospace">0</b></span>
-    <button type="button" onclick="exitMiniGame()" style="background:#334155;color:#fff;border:0;padding:.3rem .5rem;border-radius:.5rem;font-size:.7rem;font-weight:700;cursor:pointer">離開</button>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:rgba(30,41,59,.85);padding:.75rem .85rem;border-radius:.9rem;border:1px solid #334155;flex-wrap:wrap">
+   <div style="font-weight:900;font-size:1.15rem;white-space:nowrap">🏹 神射手大挑戰</div>
+   <div style="display:flex;gap:.65rem;align-items:center;font-size:1.02rem;font-weight:700">
+    <span>⏱ <b id="mg-timer" style="color:#fb923c;font-family:monospace;font-size:1.1rem">02:00</b></span>
+    <span>得分 <b id="mg-score" style="color:#34d399;font-family:monospace;font-size:1.1rem">0</b></span>
+    <button type="button" onclick="exitMiniGame()" style="background:#dc2626;color:#fff;border:2px solid #fca5a5;padding:.6rem 1.05rem;border-radius:.75rem;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 2px 10px rgba(220,38,38,.55)">✕ 離開</button>
    </div>
   </div>
   <div id="mg-rank" style="font-weight:700;margin:0">英勇戰士</div>
@@ -351,7 +351,7 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
    </div>
   </div>
   <!-- 遊戲框下面：玩法說明 -->
-  <details id="mg-howto" style="color:#cbd5e1;background:rgba(30,41,59,.6);border:1px solid #334155;border-radius:.6rem;padding:.45rem .7rem">
+  <details id="mg-howto" style="color:#cbd5e1;background:rgba(30,41,59,.6);border:1px solid #334155;border-radius:.8rem;padding:.75rem .95rem">
    <summary>玩法說明：弓箭拖曳放箭，槍矛按住發射（點開看分數，可捲動）</summary>
    <div id="mg-howto-body">
    <p style="margin:.2rem 0">每局 2 分鐘。弓箭：點擊並向後拖曳拉弓瞄準，放開即射箭。</p>
