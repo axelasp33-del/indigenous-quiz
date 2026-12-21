@@ -115,18 +115,18 @@ mark{background:var(--gold);color:#2b2118;border-radius:3px;padding:0 1px}
 .mg-avatar-levelup{animation:mgAvatarPop .9s ease-out 3;box-shadow:0 0 34px 8px rgba(245,158,11,.85)}
 .mg-weapons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem;width:100%}
 .mg-weapons button{min-width:0;width:100%}
-#panel-game.mg-playing #mg-controls-top,#panel-game.mg-playing #mg-howto{display:none!important}
+#panel-game.mg-playing #mg-controls-top{display:none!important}
 #gameShell{display:flex;flex-direction:column;gap:.35rem}
-#gameStage{flex:1 1 auto;min-height:58dvh;width:100%}
+#gameStage{flex:1 1 auto;min-height:42dvh;width:100%}
 .mg-weapons svg{width:20px;height:20px}
 .mg-weapons button{padding:.22rem .05rem!important;font-size:.68rem!important;gap:0!important;border-radius:.55rem!important}
-#mg-howto{flex:0 1 auto;min-height:0}
+#mg-howto{flex:0 0 auto;min-height:0}
 #mg-howto summary{cursor:pointer;font-weight:800;color:#fff;font-size:1.05rem;line-height:1.5;padding:.45rem 0}
-#mg-howto-body{max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:1rem;line-height:1.8;padding:.5rem .35rem .5rem 0;scrollbar-width:thin;scrollbar-color:#f59e0b #1e293b}
+#mg-howto-body{max-height:24dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:1rem;line-height:1.8;padding:.5rem .35rem .5rem 0;scrollbar-width:thin;scrollbar-color:#f59e0b #1e293b}
 #mg-howto-body::-webkit-scrollbar{width:8px}
 #mg-howto-body::-webkit-scrollbar-thumb{background:#f59e0b;border-radius:99px}
 #mg-howto-body::-webkit-scrollbar-track{background:#1e293b;border-radius:99px}
-#gameShell:has(#mg-howto[open]) #gameStage{min-height:40dvh}
+#gameShell:has(#mg-howto[open]) #gameStage{min-height:32dvh}
 #mg-rank{font-size:.98rem;line-height:1.5;white-space:normal;overflow:visible}
 #mg-start-rank{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .power-wrap{height:14px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin-top:.6rem}
@@ -170,10 +170,10 @@ body.gate nav,body.gate main,body.gate #tribeMap,body.gate footer{visibility:hid
 body.game-lock{overflow:hidden}
 #panel-game.game-fullscreen{position:fixed!important;inset:0!important;width:100vw;height:100dvh;z-index:9999;background:#0f172a;padding:.5rem;overflow:hidden}
 #panel-game.game-fullscreen #gameShell{height:100%;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;padding:.45rem!important;border-radius:1rem!important}
-#panel-game.game-fullscreen #gameStage{flex:1 1 auto;min-height:58dvh;width:100%;margin:0!important}
+#panel-game.game-fullscreen #gameStage{flex:1 1 0;min-height:0;width:100%;margin:0!important}
 #panel-game:fullscreen{background:#0f172a;padding:.5rem}
 #panel-game:fullscreen #gameShell{height:100%;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
-#panel-game:fullscreen #gameStage{flex:1 1 auto;min-height:58dvh;width:100%;margin:0!important}
+#panel-game:fullscreen #gameStage{flex:1 1 0;min-height:0;width:100%;margin:0!important}
 /* 直向手機舞台較矮：開始畫面壓縮，確保「開始狩獵」不用捲動就看得到 */
 #panel-game.game-fullscreen #mg-screen-start,#panel-game:fullscreen #mg-screen-start,#panel-game.game-fullscreen #mg-screen-gameover,#panel-game:fullscreen #mg-screen-gameover{gap:.4rem!important;padding:.6rem!important;justify-content:center!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
 #panel-game.game-fullscreen #mg-screen-start>div:nth-child(2),#panel-game:fullscreen #mg-screen-start>div:nth-child(2){font-size:1.05rem!important}
@@ -1254,7 +1254,9 @@ function afterQuestionsChanged(){
 /* ---------- 輕鬆小遊戲：原住民神射手（原版移植） ---------- */
 let mgState='START',mgScore=0,mgTimeLeft=120,mgTimerInt=null,mgInited=false;
 const mgArcher={x:100,y:270};let MG_W=960,MG_H=540;
-function mgFitCanvas(){const c=$('archeryCanvas'),st=$('gameStage');if(!c||!st)return;const w=st.clientWidth||960,h=st.clientHeight||540;MG_W=960;MG_H=Math.max(540,Math.min(1500,Math.round(960*h/Math.max(w,1))));c.width=MG_W;c.height=MG_H;mgArcher.y=Math.round(MG_H/2);if(mgState!=='PLAYING')drawArcheryGame();}let mgWeapon='single';let mgArrows=[],mgTargets=[],mgSpawnTimer=0,mgDragging=false,mgDragCur=null,mgHolding=false,mgLastShot=-9999,mgAim=-0.05,mgHoldStartY=0;
+const MG_AIM_MAX=Math.PI/3;function mgClampAim(a){return Math.max(-MG_AIM_MAX,Math.min(MG_AIM_MAX,a));}
+function mgTargetBand(){return Math.min(200,Math.max(120,MG_H*0.28));}
+function mgFitCanvas(){const c=$('archeryCanvas'),st=$('gameStage');if(!c||!st)return;const w=st.clientWidth||960,h=st.clientHeight||540;MG_W=960;MG_H=Math.max(540,Math.min(760,Math.round(960*h/Math.max(w,1))));c.width=MG_W;c.height=MG_H;mgArcher.y=Math.round(MG_H/2);if(mgState!=='PLAYING')drawArcheryGame();}let mgWeapon='single';let mgArrows=[],mgTargets=[],mgSpawnTimer=0,mgDragging=false,mgDragCur=null,mgHolding=false,mgLastShot=-9999,mgAim=-0.05,mgHoldStartY=0;
 const mgTargetTypes=[
  {name:'香蕉',score:1,color:'#eab308',radius:32,icon:'🍌',speedFactor:1.1},
  {name:'西瓜',score:2,color:'#ef4444',radius:40,icon:'🍉',speedFactor:1.0},
@@ -1344,7 +1346,7 @@ function mgFireHold(){const now=performance.now();
  if(!cfg||now-mgLastShot<cfg.rate)return;mgLastShot=now;
  const a=mgAim;
  for(let i=0;i<cfg.count;i++){const off=cfg.count===1?0:(i-(cfg.count-1)/2)*cfg.spread;
-  mgArrows.push({x:mgArcher.x+45*Math.cos(a),y:mgArcher.y-14+45*Math.sin(a),vx:Math.cos(a+off)*cfg.speed,vy:Math.sin(a+off)*cfg.speed,kind:mgWeapon});}}
+  const sa=mgClampAim(a+off);mgArrows.push({x:mgArcher.x+45*Math.cos(a),y:mgArcher.y-14+45*Math.sin(a),vx:Math.cos(sa)*cfg.speed,vy:Math.sin(sa)*cfg.speed,kind:mgWeapon});}}
 function initGame(){updateMgRank();mgFitCanvas();
  if(mgInited)return;mgInited=true;
  window.addEventListener('resize',mgFitCanvas);
@@ -1354,12 +1356,12 @@ function initGame(){updateMgRank();mgFitCanvas();
  const down=e=>{if(mgState!=='PLAYING')return;e.preventDefault();mgDragCur=pos(e);
   if(['spear','pistol','rifle'].includes(mgWeapon)){mgHolding=true;mgLastShot=-9999;mgHoldStartY=mgDragCur.y;mgAim=-0.05;mgFireHold();}
   else mgDragging=true;};
- const move=e=>{if(mgDragging||mgHolding){e.preventDefault();mgDragCur=pos(e);if(mgHolding)mgAim=Math.max(-1.05,Math.min(1.05,-0.05+(mgDragCur.y-mgHoldStartY)/260));}};
+ const move=e=>{if(mgDragging||mgHolding){e.preventDefault();mgDragCur=pos(e);if(mgHolding)mgAim=mgClampAim(-0.05+(mgDragCur.y-mgHoldStartY)/260);}};
  const up=e=>{mgHolding=false;if(!mgDragging)return;mgDragging=false;
   const dx=mgArcher.x-mgDragCur.x,dy=mgArcher.y-mgDragCur.y;
   const power=Math.min(Math.hypot(dx,dy),150);
-  if(power>15&&mgState==='PLAYING'){const a=Math.atan2(dy,dx);
-   const shots=mgWeapon==='double'?[-0.06,0.06]:[0];shots.forEach(off=>mgArrows.push({x:mgArcher.x,y:mgArcher.y,vx:Math.cos(a+off)*power*0.12,vy:Math.sin(a+off)*power*0.12,kind:mgWeapon}));}};
+  if(power>15&&mgState==='PLAYING'){const a=mgClampAim(Math.atan2(dy,dx));
+   const shots=mgWeapon==='double'?[-0.06,0.06]:[0];shots.forEach(off=>{const sa=mgClampAim(a+off);mgArrows.push({x:mgArcher.x,y:mgArcher.y,vx:Math.cos(sa)*power*0.12,vy:Math.sin(sa)*power*0.12,kind:mgWeapon});});}};
  canvas.addEventListener('mousedown',down);canvas.addEventListener('mousemove',move);
  window.addEventListener('mouseup',up);
  canvas.addEventListener('touchstart',down,{passive:false});
@@ -1421,13 +1423,13 @@ function mgSpawnTarget(){
  const tTiger=Math.min(0.1+mgScore*0.001,0.3),tBear=Math.min(0.25+mgScore*0.002,0.5);
  const type=rand<tTiger?mgTargetTypes[4]:rand<tBear?mgTargetTypes[3]:rand<0.7?mgTargetTypes[2]:rand<0.85?mgTargetTypes[1]:mgTargetTypes[0];
  const speed=(Math.random()*1.0+1.0+mgScore*0.005)*type.speedFactor;
- mgTargets.push({type,x:MG_W+60,y:Math.random()*Math.max(120,MG_H-200)+100,vx:-speed,vy:(Math.random()-0.5)*0.8});
+ mgTargets.push({type,x:MG_W+60,y:MG_H/2+(Math.random()*2-1)*mgTargetBand(),vx:-speed,vy:(Math.random()-0.5)*0.5});
 }
 function archeryGameLoop(){
  if(mgState!=='PLAYING')return;
  mgSpawnTimer++;if(mgHolding)mgFireHold();
  if(mgSpawnTimer>=Math.max(70,110-Math.floor(mgScore*0.3))){mgSpawnTarget();mgSpawnTimer=0;}
- mgTargets.forEach(t=>{t.x+=t.vx;t.y+=t.vy;if(t.y<60||t.y>MG_H-60)t.vy*=-1;});
+ mgTargets.forEach(t=>{t.x+=t.vx;t.y+=t.vy;const lo=MG_H/2-mgTargetBand()-20,hi=MG_H/2+mgTargetBand()+20;if(t.y<lo||t.y>hi)t.vy*=-1;t.y=Math.max(lo,Math.min(hi,t.y));});
  mgTargets=mgTargets.filter(t=>t.x>=-80);
  mgArrows.forEach(a=>{a.x+=a.vx;a.y+=a.vy;a.vy+=(a.kind==='pistol'||a.kind==='rifle')?0.008:a.kind==='spear'?0.025:0.04;});
  mgArrows=mgArrows.filter(a=>a.x<=MG_W+50&&a.y<=MG_H+50&&a.x>=-50&&a.y>=-50);
@@ -1445,7 +1447,7 @@ function drawArcher(ctx){
  if(['spear','pistol','rifle'].includes(mgWeapon))aim=mgAim;
  if((mgWeapon==='single'||mgWeapon==='double')&&mgDragging&&mgDragCur){const dx=x-mgDragCur.x,dy=y-mgDragCur.y;
   const power=Math.min(Math.hypot(dx,dy),150);
-  if(power>15){aim=Math.atan2(dy,dx);pull=8+power*0.22;}}
+  if(power>15){aim=mgClampAim(Math.atan2(dy,dx));pull=8+power*0.22;}}
  const ux=Math.cos(aim),uy=Math.sin(aim),px=-uy,py=ux;
  const grip={x:x+42*ux-6*px,y:y-14+42*uy-6*py};
  const tipA={x:grip.x+58*px+14*ux,y:grip.y+58*py+14*uy};
@@ -1525,7 +1527,7 @@ function drawArcheryGame(){
  if((mgWeapon==='single'||mgWeapon==='double')&&mgDragging&&mgDragCur){
   const dx=mgArcher.x-mgDragCur.x,dy=mgArcher.y-mgDragCur.y;
   const power=Math.min(Math.hypot(dx,dy),150);
-  if(power>15){const a=Math.atan2(dy,dx);
+  if(power>15){const a=mgClampAim(Math.atan2(dy,dx));
    let x=mgArcher.x,y=mgArcher.y,vx=Math.cos(a)*power*0.12,vy=Math.sin(a)*power*0.12;
    ctx.strokeStyle='rgba(251,191,36,0.8)';ctx.lineWidth=3;ctx.setLineDash([6,6]);
    ctx.beginPath();ctx.moveTo(x,y);
