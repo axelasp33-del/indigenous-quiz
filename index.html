@@ -211,7 +211,6 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
   <button data-tab="exam">隨機<br>模擬考</button>
   <button data-tab="wrong">錯題<br>複習<span id="wrongBadge"></span></button>
   <button data-tab="search">即時<br>詳解搜尋</button>
-  <button data-tab="game" aria-label="射箭遊戲（全螢幕）">🏹 射箭<br>遊戲</button>
   <button onclick="location.href='/harvest'" aria-label="豐年祭接穀物遊戲">🌾 豐年祭<br>接穀物</button>
   <button data-tab="settings">設定</button>
   <button data-tab="admin" id="adminTabBtn" style="display:none">站長<br>後台</button>
@@ -312,59 +311,6 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
       <button class="btn ghost small" id="searchNextBtn">下一頁 →</button>
     </div>
   </div>
-</section>
-
-<!-- 輕鬆小遊戲（原版 resilient-pony 移植） -->
-<section class="panel" id="panel-game">
- <div id="gameShell" style="background:#0f172a;padding:.9rem;border-radius:1.5rem;border:1px solid #334155;color:#fff">
-  <!-- 遊戲框上面：標題、時間、得分、等級、武器選擇、開始 -->
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:rgba(30,41,59,.85);padding:.75rem .85rem;border-radius:.9rem;border:1px solid #334155;flex-wrap:wrap">
-   <div style="font-weight:900;font-size:1.15rem;white-space:nowrap">🏹 神射手大挑戰</div>
-   <div style="display:flex;gap:.65rem;align-items:center;font-size:1.02rem;font-weight:700">
-    <span>⏱ <b id="mg-timer" style="color:#fb923c;font-family:monospace;font-size:1.1rem">02:00</b></span>
-    <span>得分 <b id="mg-score" style="color:#34d399;font-family:monospace;font-size:1.1rem">0</b></span>
-    <button type="button" onclick="exitMiniGame()" style="background:#dc2626;color:#fff;border:2px solid #fca5a5;padding:.6rem 1.05rem;border-radius:.75rem;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 2px 10px rgba(220,38,38,.55)">✕ 離開</button>
-   </div>
-  </div>
-  <div id="mg-rank" style="font-weight:700;margin:0">英勇戰士</div>
-  <div id="mg-controls-top">
-   <div style="display:flex;align-items:center;gap:.4rem"><div id="mg-start-rank" style="font-size:.88rem;color:#fbbf24;font-weight:700;margin:0;flex:1"></div><button type="button" onclick="mgResetRank()" style="background:#334155;color:#cbd5e1;border:0;padding:.5rem .75rem;border-radius:.6rem;font-size:.85rem;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap">重置等級</button></div>
-   <div id="mg-weapons-start" class="mg-weapons"></div>
-   <button type="button" id="mg-start-btn" onclick="startArcheryGame()" style="width:100%;margin-top:.35rem;background:linear-gradient(to right,#ea580c,#d97706);color:#fff;border:0;padding:.5rem;border-radius:.7rem;font-weight:800;font-size:.95rem;cursor:pointer">開始狩獵</button>
-  </div>
-  <!-- 遊戲框 -->
-  <div id="gameStage" style="position:relative;width:100%;background:linear-gradient(to bottom,#0c4a6e,#022c22,#064e3b);border-radius:1rem;overflow:hidden;border:1px solid #334155">
-   <canvas id="archeryCanvas" width="960" height="540" style="width:100%;height:auto;max-height:100%;display:block;cursor:crosshair;touch-action:none"></canvas>
-   <div id="mg-screen-start" style="position:absolute;inset:0;background:rgba(2,6,23,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:.6rem;text-align:center;z-index:2">
-    <canvas id="mg-avatar-start" class="mg-avatar" width="160" height="160" style="width:96px;height:96px;flex:0 0 auto" aria-label="目前等級 pixel 原住民頭像"></canvas>
-    <div style="font-size:1.25rem;font-weight:800">山林獵場挑戰賽</div>
-    <div style="font-size:.8rem;color:#cbd5e1">在上方選好武器，按「開始狩獵」</div>
-   </div>
-   <div id="mg-screen-gameover" style="position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(2,6,23,.92);display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:.4rem;padding:.6rem;text-align:center;z-index:2">
-    <div style="font-size:1.15rem;font-weight:800">時間到！狩獵結算</div>
-    <canvas id="mg-avatar-over" class="mg-avatar" width="160" height="160" style="width:112px;height:112px;flex:0 0 auto" aria-label="結算等級 pixel 原住民頭像"></canvas>
-    <div id="mg-over-rank" style="font-size:1.15rem;font-weight:900;color:#fbbf24"></div>
-    <div style="background:#0f172a;border:1px solid #334155;padding:.7rem 1rem;border-radius:.8rem;width:100%;max-width:18rem">
-     <div style="display:flex;justify-content:space-between"><span>最終總得分</span><b id="mg-res-score" style="color:#34d399;font-family:monospace;font-size:1.2rem">0</b></div>
-     <div style="display:flex;justify-content:space-between;margin-top:.4rem"><span>目前等級</span><b id="mg-res-rank" style="color:#fbbf24">英勇戰士</b></div>
-    </div>
-    <div id="mg-levelup" style="display:none;background:linear-gradient(to right,#b45309,#ea580c);color:#fff;padding:.5rem 1rem;border-radius:.8rem;font-weight:800;font-size:.85rem"></div>
-    <div style="font-size:.75rem;color:#94a3b8">在上方選下一場武器，再按「再玩一次」</div>
-   </div>
-  </div>
-  <!-- 遊戲框下面：玩法說明 -->
-  <details id="mg-howto" style="color:#cbd5e1;background:rgba(30,41,59,.6);border:1px solid #334155;border-radius:.8rem;padding:.75rem .95rem">
-   <summary>玩法說明：弓箭拖曳放箭，槍矛按住發射（點開看分數，可捲動）</summary>
-   <div id="mg-howto-body">
-   <p style="margin:.2rem 0">每局 2 分鐘。弓箭：點擊並向後拖曳拉弓瞄準，放開即射箭。</p>
-   <p style="margin:.2rem 0">長矛／手槍／長槍：按住人物連續發射，上下滑動調整射界。長矛按住連續投擲；手槍按住同時 3 發散射；長槍按住同時 6 發散射。</p>
-   <p style="margin:.2rem 0">目標分數：香蕉 1 分｜西瓜 2 分｜山豬 3 分｜熊 5 分｜老虎 8 分。</p>
-   <p style="margin:.2rem 0">升級只在結算判定，一場最多升一級：單場 50 分升特級戰士、100 分升頭目、150 分升資深長老頭目，逐級升級解鎖新武器。</p>
-   <p style="margin:.2rem 0">開局只有單箭；特級戰士解鎖雙箭與長矛，頭目解鎖手槍，資深長老頭目解鎖長槍。</p>
-   <p style="margin:.2rem 0">按上方「離開」或 ESC 返回題庫。</p>
-   </div>
-  </details>
- </div>
 </section>
 
 <!-- 設定 -->
@@ -807,7 +753,6 @@ function switchTab(name){
   if(name==='wrong')renderWrong();
   if(name==='search')doSearch();
   if(name==='admin'&&isAdmin())renderAdmin();
-  if(name==='game'){initGame();enterGameFullscreen();}else if($('panel-game').classList.contains('game-fullscreen'))leaveGameFullscreen();
 }
 document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
