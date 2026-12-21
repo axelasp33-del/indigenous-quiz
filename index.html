@@ -482,11 +482,15 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
       <button class="admin-link" id="adminEntryLink" type="button">站長入口</button>
     </div>
     <div id="adminEntryBox" style="display:none;margin-top:.4rem">
-      <label class="f" for="adminCodeInput">站長代碼</label>
-      <div class="row">
-        <input id="adminCodeInput" placeholder="輸入站長代碼" autocomplete="off" style="flex:1;min-width:140px">
-        <button class="btn ghost" id="adminLoginBtn" type="button">站長登入</button>
+      <label class="f">站長 Face ID 登入（舊站長密碼已停用）</label>
+      <div class="hint" id="adminFaceHint">確認中…</div>
+      <div class="row" id="adminSetupRow" style="display:none">
+        <input id="adminSetupInput" placeholder="首次建立碼（只用一次）" autocomplete="off" style="flex:1;min-width:140px">
       </div>
+      <div class="row">
+        <button class="btn ghost" id="adminLoginBtn" type="button">Face ID 站長登入</button>
+      </div>
+      <div class="hint">請用 Safari 開本站掃臉；通行密鑰綁此網域與此瀏覽器，換瀏覽器需用建立碼重新建立。</div>
     </div>
   </div>
 </div>
@@ -495,7 +499,6 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
 'use strict';
 const $=id=>document.getElementById(id);
 const LETTERS=['A','B','C','D'];
-const ADMIN_HASH='3ff00ea21b2413f3e357ee690ee9c47e285deb1e2daf5f8b980729ed967abce4';async function isAdminCode(v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_HASH}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function typeTag(q){return q.sub?'<span class="tag">類型：'+esc(q.sub)+'</span>':'';}
 let toastTimer=null;
@@ -675,7 +678,7 @@ fillLoginSelects();
 $('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginConfirmBtn').click();});
 function openLogin(){
   $('loginModal').classList.add('show'); $('loginHint').textContent='';
-  $('adminEntryBox').style.display='none'; $('adminCodeInput').value='';
+  $('adminEntryBox').style.display='none'; $('adminSetupInput').value='';
   const m=currentUser&&currentUser!=='__admin__'?currentUser.match(/^@(\d+)\$(\d+)(.+)$/):null;
   if(m){$('gradeSelect').value=m[1];$('classSelect').value=m[2];$('nicknameInput').value=m[3];}
   $('loginCancelBtn').textContent=!entered?(currentUser?'繼續使用':'訪客進入（不登入）'):'取消（訪客練習）';
@@ -720,17 +723,69 @@ $('loginConfirmBtn').onclick=()=>{
   if(!validAccount(v)){$('loginHint').textContent='帳號組成有誤，請檢查年級、班級與暱稱。';return;}
   doLogin(v);
 };
+/* ---------- 站長 Face ID（WebAuthn，取代舊站長密碼） ---------- */
+const b64uToBuf=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b.buffer};
+const bufToB64u=b=>{const u=new Uint8Array(b);let t='';u.forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function adminAuthPost(action,body){
+  const r=await fetch('/api/admin-auth?action='+action,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+  return j;
+}
+let adminRegistered=null;
+async function refreshAdminFaceUI(){
+  try{
+    const st=await (await fetch('/api/admin-auth?action=status')).json();
+    adminRegistered=!!st.registered;
+    $('adminSetupRow').style.display=adminRegistered?'none':'';
+    $('adminLoginBtn').textContent=adminRegistered?'Face ID 站長登入':'建立 Face ID 並登入';
+    $('adminFaceHint').textContent=adminRegistered
+      ?'此裝置已建立站長通行密鑰，按下方按鈕掃臉登入。'
+      :'此裝置尚未建立站長通行密鑰：輸入首次建立碼後掃臉建立，之後只掃臉。';
+  }catch(e){
+    $('adminFaceHint').textContent='無法連線站長驗證服務，請稍後再試。';
+  }
+}
 $('adminEntryLink').onclick=()=>{
   const box=$('adminEntryBox');
   box.style.display=box.style.display==='none'?'':'none';
-  if(box.style.display!=='none')setTimeout(()=>$('adminCodeInput').focus(),50);
+  if(box.style.display!=='none')refreshAdminFaceUI();
 };
-$('adminCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginBtn').click();});
 $('adminLoginBtn').onclick=async()=>{
-  if(!await isAdminCode($('adminCodeInput').value.trim())){$('loginHint').textContent='站長代碼不正確。';return;}
-  doLogin('__admin__');
+  const btn=$('adminLoginBtn'); btn.disabled=true;
+  try{
+    if(!window.PublicKeyCredential)throw new Error('此瀏覽器不支援 Face ID 通行密鑰，請用 Safari 開本站');
+    if(adminRegistered===null)await refreshAdminFaceUI();
+    if(adminRegistered){
+      const o=await adminAuthPost('auth-options');
+      o.challenge=b64uToBuf(o.challenge);
+      o.allowCredentials=(o.allowCredentials||[]).map(c=>({type:c.type,id:b64uToBuf(c.id)}));
+      const cred=await navigator.credentials.get({publicKey:o});
+      await adminAuthPost('auth-verify',{id:cred.id,response:{
+        clientDataJSON:bufToB64u(cred.response.clientDataJSON),
+        authenticatorData:bufToB64u(cred.response.authenticatorData),
+        signature:bufToB64u(cred.response.signature)}});
+    }else{
+      const setupCode=$('adminSetupInput').value.trim();
+      if(!setupCode){$('loginHint').textContent='請輸入首次建立碼。';return;}
+      const o=await adminAuthPost('register-options',{setupCode});
+      o.challenge=b64uToBuf(o.challenge); o.user.id=b64uToBuf(o.user.id);
+      const cred=await navigator.credentials.create({publicKey:o});
+      await adminAuthPost('register-verify',{id:cred.id,response:{
+        clientDataJSON:bufToB64u(cred.response.clientDataJSON),
+        attestationObject:bufToB64u(cred.response.attestationObject)}});
+      $('adminSetupInput').value='';
+    }
+    doLogin('__admin__');
+  }catch(e){
+    $('loginHint').textContent=(e&&e.name==='NotAllowedError')
+      ?'找不到通行密鑰或掃臉取消：請用 Safari 開本站再試；換瀏覽器需輸入建立碼重新建立。'
+      :'站長 Face ID 登入失敗：'+((e&&e.message)||e);
+    refreshAdminFaceUI();
+  }finally{btn.disabled=false;}
 };
 $('logoutBtn').onclick=()=>{
+  if(isAdmin())fetch('/api/admin-auth?action=logout',{method:'POST'}).catch(()=>{});
   currentUser=''; localStorage.removeItem('iq_user');
   record=emptyRecord(); pendingSel={}; guestDone={}; practiceIdx=0;
   entered=false; document.body.classList.add('gate');
@@ -1180,7 +1235,7 @@ $('admClearServerBtn').onclick=async()=>{
   if(!confirm('確定清除伺服器上所有用戶紀錄？此動作無法復原。'))return;
   try{
     const res=await fetch('/api/record',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'clearAll',adminHash:ADMIN_HASH})});
+      body:JSON.stringify({action:'clearAll'})});
     const data=await res.json().catch(()=>({}));
     serverUsers=[]; renderAdmin();
     toast(data.stored?'伺服器紀錄已清除':'伺服器未設定 KV，無紀錄可清除');

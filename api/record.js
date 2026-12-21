@@ -9,12 +9,12 @@
  *
  * POST /api/record  { user, record }            -> 儲存紀錄
  * POST /api/record  { action:'clear', user }    -> 清除單一用戶
- * POST /api/record  { action:'clearAll', adminHash:'<hash>' } -> 清除全部（站長）
+ * POST /api/record  { action:'clearAll' }      -> 清除全部（站長 Face ID session）
  * GET  /api/record?user=@6$3小明                -> 取回該用戶紀錄
  * GET  /api/record?list=1                       -> 用戶摘要清單（站長後台）
  */
 
-const ADMIN_HASH = '3ff00ea21b2413f3e357ee690ee9c47e285deb1e2daf5f8b980729ed967abce4';
+const { hasAdminSession } = require('./admin-auth'); // 站長 Face ID session（舊站長密碼已停用）
 const USERS_KEY = 'iq:users';
 const recordKey = user => 'iq:record:' + user;
 
@@ -63,6 +63,9 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const url = new URL(req.url, 'http://localhost');
+      if (url.searchParams.get('list') && !hasAdminSession(req)) {
+        return res.status(401).json({ stored: false, error: '請先站長 Face ID 登入' });
+      }
       if (!cfg) return res.status(200).json({ stored: false, record: null, users: [] });
 
       if (url.searchParams.get('list')) {
@@ -92,10 +95,12 @@ module.exports = async (req, res) => {
       if (!body || typeof body !== 'object') {
         return res.status(400).json({ stored: false, error: 'invalid body' });
       }
+      if (body.action === 'clearAll' && !hasAdminSession(req)) {
+        return res.status(401).json({ stored: false, error: '請先站長 Face ID 登入' });
+      }
       if (!cfg) return res.status(200).json({ stored: false, reason: 'no-kv-env' });
 
       if (body.action === 'clearAll') {
-        if (body.adminHash !== ADMIN_HASH) return res.status(403).json({ stored: false, error: 'forbidden' });
         const [members] = await redis([['SMEMBERS', USERS_KEY]]);
         const users = Array.isArray(members) ? members : [];
         const commands = users.map(u => ['DEL', recordKey(u)]);
