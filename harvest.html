@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>豐年祭接穀物</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#1a0f0a;color:#fff;overflow:hidden;touch-action:none}
+#wrap{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+header{padding:10px 14px 6px;background:linear-gradient(#7c2d12,#431407)}
+.pattern{height:14px;background:repeating-linear-gradient(45deg,#dc2626 0 12px,#fff 12px 18px,#111 18px 30px,#f59e0b 30px 36px);border-radius:4px}
+h1{margin:8px 0 2px;font-size:24px;letter-spacing:2px}
+.sub{font-size:13px;opacity:.9}
+#hud{display:flex;gap:6px;padding:8px 14px;background:#431407;font-weight:700;font-size:14px}
+#hud div{flex:1;background:#ffffff22;border-radius:10px;padding:7px 4px;text-align:center}
+#stage{position:relative;flex:1;min-height:0}
+canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0009;text-align:center;padding:24px;z-index:6}
+.overlay h2{font-size:30px;margin:0}
+.overlay p{line-height:1.7;margin:0;font-size:16px}
+button{font-size:20px;font-weight:800;padding:14px 34px;border:0;border-radius:999px;background:#f97316;color:#fff;box-shadow:0 4px 0 #9a3412;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:none}
+.hidden{display:none!important}
+#bar{height:8px;background:#0006}#bar i{display:block;height:100%;background:#facc15;width:0%}
+footer{padding:8px 14px calc(10px + env(safe-area-inset-bottom));background:#431407;font-size:13px;text-align:center}
+#leaveBtn{position:absolute;top:10px;right:12px;z-index:5;font-size:17px;font-weight:800;padding:10px 18px;border-radius:999px;background:#dc2626;color:#fff;box-shadow:0 3px 0 #7f1d1d}
+#lvlName{position:absolute;top:12px;left:12px;z-index:5;background:#000a;border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px}
+</style></head><body>
+<div id="wrap">
+<header><div class="pattern"></div><h1>🌾 豐年祭接穀物</h1><div class="sub" id="sub">拖著藤籃接穀物，避開石頭與蜜蜂！ <a href="/" style="color:#fde68a;font-weight:800">← 回題庫</a></div></header>
+<div id="hud"><div>分數 <span id="score">0</span></div><div>關卡 <span id="level">1/10</span></div><div>本關 <span id="lscore">0/150</span></div><div>⏰ <span id="time">45</span></div><div id="lives">❤️❤️❤️</div></div>
+<div id="bar"><i id="prog"></i></div>
+<div id="stage">
+<button id="leaveBtn">✕ 離開</button>
+<div id="lvlName">第1關 小米田</div>
+<canvas id="cv"></canvas>
+<div class="overlay" id="startScr">
+<h2>🎉 豐年祭開始！</h2>
+<p>👆 手指左右拖，移動藤籃<br>共 10 關，每關接的東西和場景都不同<br>每關限時，本關分數達標就過關，按「挑戰下一關」繼續<br>時間到沒達標＝挑戰失敗，可「再一次挑戰」重打該關<br>🪨石頭扣命　🐝蜜蜂暈眩　連接有加成<br>過關補 1 顆心，越後面掉越快！</p>
+<button id="startBtn">開始第 1 關</button>
+<p id="best"></p>
+</div>
+<div class="overlay hidden" id="clearScr">
+<h2 id="clearTitle">🏆 過關！</h2><p id="clearInfo"></p>
+<button id="nextBtn">挑戰下一關</button>
+</div>
+<div class="overlay hidden" id="failScr">
+<h2>⏰ 挑戰失敗</h2><p id="failInfo"></p>
+<button id="retryBtn">再一次挑戰</button>
+</div>
+<div class="overlay hidden" id="overScr">
+<h2 id="overTitle">🏆 祭典結束</h2><p id="final"></p><button id="againBtn">再玩一次</button>
+</div>
+</div>
+<footer>手機：手指拖曳　電腦：滑鼠／← → 方向鍵</footer>
+</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,dpr=1;
+function resize(){const r=cv.parentElement.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id);
+// 每關：名稱、目標分、接的東西(emoji,分,權重)、壞東西、場景(天空上/下、山、田、裝飾、太陽或月亮)
+const LEVELS=[
+ {name:'小米田',target:150,time:45,good:[['🌾',10,40],['🍠',20,16]],bad:[['🪨','stone',8]],sky:['#fde68a','#f59e0b'],mtn:'#92400e',field:'#65a30d',deco:'🌾',orb:'☀️'},
+ {name:'玉米園',target:200,time:50,good:[['🌽',15,40],['🌾',10,16]],bad:[['🪨','stone',9]],sky:['#bae6fd','#38bdf8'],mtn:'#166534',field:'#16a34a',deco:'🌽',orb:'☀️'},
+ {name:'地瓜園',target:250,time:55,good:[['🍠',20,38],['🥔',15,18]],bad:[['🪨','stone',9],['🐝','bee',5]],sky:['#fef9c3','#facc15'],mtn:'#854d0e',field:'#4d7c0f',deco:'🍃',orb:'☀️'},
+ {name:'香蕉林',target:300,time:60,good:[['🍌',15,38],['🍍',25,14]],bad:[['🪨','stone',10],['🐝','bee',6]],sky:['#bbf7d0','#22c55e'],mtn:'#14532d',field:'#15803d',deco:'🌴',orb:'☀️'},
+ {name:'南瓜田',target:350,time:60,good:[['🎃',25,34],['🌽',15,18]],bad:[['🪨','stone',10],['🐝','bee',7]],sky:['#fed7aa','#fb923c'],mtn:'#7c2d12',field:'#a16207',deco:'🎃',orb:'☀️'},
+ {name:'芒果園',target:400,time:65,good:[['🥭',25,34],['🍌',15,18]],bad:[['🪨','stone',11],['🐝','bee',8]],sky:['#fbcfe8','#f472b6'],mtn:'#831843',field:'#3f6212',deco:'🌳',orb:'☀️'},
+ {name:'芋頭田',target:450,time:70,good:[['🥔',20,34],['🍠',20,18]],bad:[['🪨','stone',12],['🐝','bee',8]],sky:['#ddd6fe','#8b5cf6'],mtn:'#4c1d95',field:'#365314',deco:'🌿',orb:'🌙'},
+ {name:'鳳梨田',target:500,time:70,good:[['🍍',30,32],['🥭',25,16]],bad:[['🪨','stone',12],['🐝','bee',9]],sky:['#fde68a','#f97316'],mtn:'#9a3412',field:'#65a30d',deco:'🍍',orb:'☀️'},
+ {name:'夜祭場',target:550,time:75,good:[['🌾',15,30],['✨',50,8],['🌽',15,16]],bad:[['🪨','stone',13],['🐝','bee',9]],sky:['#1e1b4b','#4338ca'],mtn:'#111827',field:'#1a2e05',deco:'🏮',orb:'🌙'},
+ {name:'豐收祭典',target:650,time:80,good:[['✨',50,10],['🌾',15,22],['🎃',25,16],['🍍',30,14]],bad:[['🪨','stone',14],['🐝','bee',10]],sky:['#7f1d1d','#dc2626'],mtn:'#450a0a',field:'#713f12',deco:'🎉',orb:'🌙'},
+];
+let playing=false,score=0,lscore=0,timeLeft=45,level=1,combo=0,lives=3,items=[],pops=[],t=0,last=0,spawnT=0,shake=0,stun=0;
+let px=200,targetX=200,keys={};
+const L=()=>LEVELS[level-1];
+function pick(){const lv=L();let pool=[];
+ lv.good.forEach(g=>pool.push({e:g[0],p:g[1],w:g[2],gold:g[0]==='✨'}));
+ lv.bad.forEach(b=>pool.push({e:b[0],p:0,w:b[2],bad:b[1]==='stone',bee:b[1]==='bee'}));
+ let s=pool.reduce((a,b)=>a+b.w,0),r=Math.random()*s;
+ for(const x of pool){if((r-=x.w)<=0)return x}return pool[0]}
+let AC=null;function beep(f,d=.08,type='sine'){try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function hud(){$('score').textContent=score;$('level').textContent=level+'/10';$('lscore').textContent=lscore+'/'+L().target;
+ $('time').textContent=Math.max(0,Math.ceil(timeLeft));$('time').parentElement.style.background=timeLeft<=10?'#dc2626':'#ffffff22';$('lives').textContent='❤️'.repeat(Math.max(lives,0))||'💔';
+ $('prog').style.width=Math.min(100,lscore/L().target*100)+'%';
+ $('lvlName').textContent='第'+level+'關 '+L().name;
+ $('sub').textContent='第'+level+'關「'+L().name+'」：接 '+L().good.map(g=>g[0]).join(' ')+'，限時 '+L().time+' 秒達 '+L().target+' 分過關！';}
+function reset(){score=0;lscore=0;level=1;timeLeft=LEVELS[0].time;combo=0;lives=3;items=[];pops=[];t=0;spawnT=0;stun=0;px=targetX=W/2;hud()}
+function begin(){playing=true;$('startScr').classList.add('hidden');$('clearScr').classList.add('hidden');$('failScr').classList.add('hidden');$('overScr').classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}
+function start(){reset();begin()}
+function levelClear(){playing=false;items=[];combo=0;
+ if(level>=10){over(true);return}
+ lives=Math.min(3,lives+1);
+ $('clearTitle').textContent='🏆 第 '+level+' 關「'+L().name+'」過關！';
+ const nx=LEVELS[level];
+ $('clearInfo').innerHTML='本關 '+lscore+' 分　總分 '+score+'<br>補 1 顆心 ❤️（現有 '+lives+' 顆）<br><br>下一關：第 '+(level+1)+' 關「'+nx.name+'」<br>接 '+nx.good.map(g=>g[0]).join(' ')+'　目標 '+nx.target+' 分，限時 '+nx.time+' 秒';
+ $('nextBtn').textContent='挑戰下一關（第 '+(level+1)+' 關）';
+ $('clearScr').classList.remove('hidden');beep(784,.15);setTimeout(()=>beep(1046,.25),150)}
+function nextLevel(){level++;lscore=0;timeLeft=L().time;items=[];pops=[];spawnT=0.4;stun=0;px=targetX=W/2;hud();drawScene();begin()}
+function fail(){playing=false;items=[];combo=0;
+ $('failInfo').innerHTML='第 '+level+' 關「'+L().name+'」時間到！<br>本關 '+lscore+' / '+L().target+' 分，還差 '+(L().target-lscore)+' 分<br>按「再一次挑戰」重新打這一關（本關分數重算，命補滿）';
+ $('failScr').classList.remove('hidden');beep(220,.3,'square')}
+function retry(){score-=lscore;lscore=0;lives=3;timeLeft=L().time;items=[];pops=[];spawnT=0.4;stun=0;px=targetX=W/2;hud();drawScene();begin()}
+function over(win){playing=false;const best=Math.max(score,+(localStorage.getItem('harvestBest')||0));localStorage.setItem('harvestBest',best);
+ $('overTitle').textContent=win?'🌟 全部通關！豐收王！':'🏆 祭典結束';
+ $('final').innerHTML='總分 <b style="font-size:28px">'+score+'</b>　到達第 '+level+' 關「'+L().name+'」<br>最高紀錄 '+best+' 分<br>'+(win?'🎉 10 關全破，部落豐收王！':score>=600?'🌟 大豐收！':score>=300?'🎉 不錯的收成！':'🌱 明年會更好！');
+ $('overScr').classList.remove('hidden');beep(392,.2);setTimeout(()=>beep(523,.25),180)}
+$('best').textContent=localStorage.getItem('harvestBest')?('最高紀錄 '+localStorage.getItem('harvestBest')+' 分'):'';
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('nextBtn').onclick=nextLevel;$('retryBtn').onclick=retry;
+$('leaveBtn').onclick=()=>{playing=false;reset();items=[];drawScene();$('clearScr').classList.add('hidden');$('failScr').classList.add('hidden');$('overScr').classList.add('hidden');$('startScr').classList.remove('hidden');$('best').textContent=localStorage.getItem('harvestBest')?('最高紀錄 '+localStorage.getItem('harvestBest')+' 分'):''};
+function moveTo(clientX){const r=cv.getBoundingClientRect();targetX=Math.max(36,Math.min(W-36,clientX-r.left))}
+cv.addEventListener('pointerdown',e=>{moveTo(e.clientX);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')moveTo(e.clientX)});
+addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
+function spawn(){const ty=pick();items.push({...ty,x:30+Math.random()*(W-60),y:-30,vy:(140+level*26)*(0.85+Math.random()*0.5),sw:Math.random()*6.28})}
+function pop(x,y,txt,c){pops.push({x,y,txt,c:c||'#fff',a:1})}
+function drawBG(){
+ const lv=L(),g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,lv.sky[0]);g.addColorStop(0.55,lv.sky[1]);g.addColorStop(1,lv.field);
+ ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+ ctx.font='52px serif';ctx.textAlign='center';ctx.fillText(lv.orb,W*0.82,H*0.15);
+ ctx.fillStyle=lv.mtn+'cc';ctx.beginPath();ctx.moveTo(0,H*0.55);ctx.lineTo(W*0.3,H*0.3);ctx.lineTo(W*0.55,H*0.55);ctx.lineTo(W*0.78,H*0.36);ctx.lineTo(W,H*0.55);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ ctx.strokeStyle='#00000055';ctx.lineWidth=5;
+ for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(W/2+(i-3)*18,H*0.72);ctx.lineTo(W/2+(i-3)*W*0.22,H);ctx.stroke()}
+ ctx.font='30px serif';for(let i=0;i<5;i++){ctx.fillText(lv.deco,20,H-70-i*46);ctx.fillText(lv.deco,W-20,H-90-i*46)}
+}
+function drawBasket(){
+ const y=H-58,bob=Math.sin(t*6)*2;
+ ctx.save();ctx.translate(px,y+bob);if(stun>0)ctx.rotate(Math.sin(t*30)*0.12);
+ ctx.font='40px serif';ctx.textAlign='center';ctx.fillText('🧑🏽',0,-34);
+ ctx.fillStyle='#dc2626';ctx.fillRect(-19,-72,38,9);ctx.fillStyle='#fff';ctx.fillRect(-19,-67,38,3);
+ ctx.beginPath();ctx.moveTo(-44,-30);ctx.lineTo(44,-30);ctx.lineTo(32,16);ctx.lineTo(-32,16);ctx.closePath();
+ ctx.fillStyle='#b45309';ctx.fill();ctx.strokeStyle='#78350f';ctx.lineWidth=3;ctx.stroke();
+ ctx.strokeStyle='#f59e0b';ctx.lineWidth=2;
+ for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*16,-30);ctx.lineTo(i*12,16);ctx.stroke()}
+ ctx.beginPath();ctx.moveTo(-40,-14);ctx.lineTo(40,-14);ctx.moveTo(-36,2);ctx.lineTo(36,2);ctx.stroke();
+ ctx.fillStyle='#7c2d12';ctx.fillRect(-46,-36,92,9);
+ if(stun>0){ctx.font='24px serif';ctx.fillText('💫',24,-70)}
+ ctx.restore();
+}
+function drawScene(){drawBG();drawBasket()}
+function loop(now){
+ if(!playing)return;
+ const dt=Math.min((now-last)/1000,0.05);last=now;t+=dt;timeLeft-=dt;hud();if(timeLeft<=0){timeLeft=0;hud();fail();return}
+ if(keys.ArrowLeft)targetX-=420*dt;if(keys.ArrowRight)targetX+=420*dt;
+ targetX=Math.max(36,Math.min(W-36,targetX));
+ if(stun>0)stun-=dt;else px+=(targetX-px)*Math.min(1,dt*18);
+ spawnT-=dt;const interval=Math.max(0.34,0.88-level*0.055);
+ if(spawnT<=0){spawn();if(level>=4&&Math.random()<0.3)spawn();spawnT=interval*(0.7+Math.random()*0.6)}
+ ctx.save();if(shake>0){shake-=dt;ctx.translate((Math.random()-.5)*12,(Math.random()-.5)*12)}
+ drawBG();
+ const by=H-88;let cleared=false;
+ items=items.filter(it=>{
+   it.y+=it.vy*dt;it.sw+=dt*3;it.x+=Math.sin(it.sw)*28*dt;
+   ctx.save();ctx.translate(it.x,it.y);ctx.rotate(Math.sin(it.sw)*0.25);
+   if(it.gold){ctx.shadowColor='#facc15';ctx.shadowBlur=18}
+   ctx.font=(it.gold?38:36)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.e,0,0);ctx.restore();
+   if(it.y>by&&it.y<by+46&&Math.abs(it.x-px)<52){
+     if(it.bad){lives--;combo=0;shake=0.35;pop(px,by-50,'💥 石頭！','#fecaca');beep(120,.2,'square');hud();if(lives<=0)over(false)}
+     else if(it.bee){combo=0;stun=1.2;pop(px,by-50,'🐝 暈眩！','#fde68a');beep(700,.18,'sawtooth');hud()}
+     else{combo++;const mult=1+Math.floor(combo/8);const gain=it.p*mult;score+=gain;lscore+=gain;
+       pop(it.x,by-44,'+'+gain+(mult>1?' ×'+mult:''),it.gold?'#facc15':'#fff');beep(it.gold?1046:520+combo*18,.09);hud();
+       if(lscore>=L().target)cleared=true}
+     return false;
+   }
+   if(it.y>H+24){if(!it.bad&&!it.bee&&combo>0){combo=0;pop(it.x,H-110,'漏接…','#e7e5e4');hud()}return false}
+   return true;
+ });
+ drawBasket();
+ pops=pops.filter(p=>{p.y-=55*dt;p.a-=dt*0.9;ctx.globalAlpha=Math.max(p.a,0);ctx.font='800 22px sans-serif';ctx.textAlign='center';ctx.fillStyle=p.c;ctx.strokeStyle='#000a';ctx.lineWidth=4;ctx.strokeText(p.txt,p.x,p.y);ctx.fillText(p.txt,p.x,p.y);ctx.globalAlpha=1;return p.a>0});
+ ctx.restore();
+ if(cleared&&playing){levelClear();return}
+ if(playing)requestAnimationFrame(loop);
+}
+resize();px=targetX=W/2;drawScene();hud();
+</script></body></html>
