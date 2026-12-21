@@ -60,13 +60,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .tag{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:.1rem .65rem;font-size:.85em;color:var(--muted);white-space:nowrap}
 .qtext{font-size:1.12em;font-weight:700;margin:.3rem 0 1rem}
 .q-img-wrap{margin:.2rem 0 .8rem}
-.q-img{display:block;width:100%;height:clamp(280px,72vw,520px);object-fit:cover;border-radius:12px;border:1px solid var(--border);cursor:zoom-in}
+.q-img{display:block;width:100%;height:clamp(280px,72vw,520px);object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--border);cursor:zoom-in}
 .q-img-credit{color:var(--muted);font-size:.8em;margin-top:.3rem}
 .q-img-hint{color:var(--muted);font-size:.8em}
 .img-lightbox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;flex-direction:column;padding:18px}
 .img-lightbox.on{display:flex}
-.img-lightbox img{max-width:min(94vw,760px);max-height:78dvh;object-fit:contain;border-radius:14px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.img-lightbox .lb-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.92);font-size:22px;cursor:pointer}
+.img-lightbox .lb-box{position:relative;max-width:96vw;display:flex;flex-direction:column;align-items:center}
+.img-lightbox img{width:min(96vw,1100px);height:auto;max-height:86dvh;object-fit:contain;border-radius:14px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.img-lightbox .lb-close{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.92);font-size:22px;cursor:pointer}
 .img-lightbox .lb-cap{color:#fff;margin-top:10px;font-size:.9em;text-align:center}
 .login-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .login-grid .full{grid-column:1/-1}
@@ -118,8 +119,8 @@ mark{background:var(--gold);color:#2b2118;border-radius:3px;padding:0 1px}
 #panel-game.mg-playing #mg-controls-top{display:none!important}
 #gameShell{display:flex;flex-direction:column;gap:.35rem}
 #gameStage{flex:1 1 auto;min-height:42dvh;width:100%}
-.mg-weapons svg{width:20px;height:20px}
-.mg-weapons button{padding:.22rem .05rem!important;font-size:.68rem!important;gap:0!important;border-radius:.55rem!important}
+.mg-weapons svg{width:24px;height:24px}
+.mg-weapons button{padding:.55rem .1rem!important;font-size:.85rem!important;gap:.15rem!important;border-radius:.7rem!important;min-height:58px;line-height:1.25;word-break:break-all}
 #mg-howto{flex:0 0 auto;min-height:0}
 #mg-howto summary{cursor:pointer;font-weight:800;color:#fff;font-size:1.05rem;line-height:1.5;padding:.45rem 0}
 #mg-howto-body{max-height:24dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:1rem;line-height:1.8;padding:.5rem .35rem .5rem 0;scrollbar-width:thin;scrollbar-color:#f59e0b #1e293b}
@@ -128,7 +129,7 @@ mark{background:var(--gold);color:#2b2118;border-radius:3px;padding:0 1px}
 #mg-howto-body::-webkit-scrollbar-track{background:#1e293b;border-radius:99px}
 #gameShell:has(#mg-howto[open]) #gameStage{min-height:32dvh}
 #mg-rank{font-size:.98rem;line-height:1.5;white-space:normal;overflow:visible}
-#mg-start-rank{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mg-start-rank{white-space:normal;overflow:visible;line-height:1.5;word-break:break-word}
 .power-wrap{height:14px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin-top:.6rem}
 #powerBar{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .05s}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
@@ -326,13 +327,13 @@ footer{text-align:center;color:var(--muted);padding:1.2rem 1rem 2rem;font-size:.
   </div>
   <div id="mg-rank" style="font-weight:700;margin:0">英勇戰士</div>
   <div id="mg-controls-top">
-   <div style="display:flex;align-items:center;gap:.4rem"><div id="mg-start-rank" style="font-size:.72rem;color:#fbbf24;font-weight:700;margin:0;flex:1"></div><button type="button" onclick="mgResetRank()" style="background:#334155;color:#cbd5e1;border:0;padding:.25rem .5rem;border-radius:.5rem;font-size:.65rem;font-weight:700;cursor:pointer;white-space:nowrap">重置等級</button></div>
+   <div style="display:flex;align-items:center;gap:.4rem"><div id="mg-start-rank" style="font-size:.88rem;color:#fbbf24;font-weight:700;margin:0;flex:1"></div><button type="button" onclick="mgResetRank()" style="background:#334155;color:#cbd5e1;border:0;padding:.5rem .75rem;border-radius:.6rem;font-size:.85rem;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap">重置等級</button></div>
    <div id="mg-weapons-start" class="mg-weapons"></div>
    <button type="button" id="mg-start-btn" onclick="startArcheryGame()" style="width:100%;margin-top:.35rem;background:linear-gradient(to right,#ea580c,#d97706);color:#fff;border:0;padding:.5rem;border-radius:.7rem;font-weight:800;font-size:.95rem;cursor:pointer">開始狩獵</button>
   </div>
   <!-- 遊戲框 -->
   <div id="gameStage" style="position:relative;width:100%;background:linear-gradient(to bottom,#0c4a6e,#022c22,#064e3b);border-radius:1rem;overflow:hidden;border:1px solid #334155">
-   <canvas id="archeryCanvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:crosshair;touch-action:none"></canvas>
+   <canvas id="archeryCanvas" width="960" height="540" style="width:100%;height:auto;max-height:100%;display:block;cursor:crosshair;touch-action:none"></canvas>
    <div id="mg-screen-start" style="position:absolute;inset:0;background:rgba(2,6,23,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:.6rem;text-align:center;z-index:2">
     <canvas id="mg-avatar-start" class="mg-avatar" width="160" height="160" style="width:96px;height:96px;flex:0 0 auto" aria-label="目前等級 pixel 原住民頭像"></canvas>
     <div style="font-size:1.25rem;font-weight:800">山林獵場挑戰賽</div>
@@ -817,7 +818,8 @@ function computeStats(rec){
     rate:ans.length?Math.round(correct/ans.length*100):null,fav:(rec.favorites||[]).length};
 }
 function renderStats(){
-  const s=computeStats(record);
+  const merged=currentUser?record:{answers:Object.assign({},record.answers,guestDone),favorites:record.favorites};
+  const s=computeStats(merged);
   $('stTotal').textContent=s.total; $('stCorrect').textContent=s.correct;
   $('stWrong').textContent=s.wrong; $('stRate').textContent=s.rate===null?'—':s.rate+'%';
   $('stFav').textContent=s.fav;
@@ -857,7 +859,7 @@ $('catSelect').onchange=e=>{practiceCat=e.target.value;practiceTribe='';if(typeo
 function openImgLightbox(img){
   let lb=document.getElementById('imgLightbox');
   if(!lb){lb=document.createElement('div');lb.id='imgLightbox';lb.className='img-lightbox';
-    lb.innerHTML='<button class="lb-close" aria-label="關閉">✕</button><img alt=""><div class="lb-cap"></div>';
+    lb.innerHTML='<div class="lb-box"><button class="lb-close" aria-label="關閉">✕</button><img alt=""><div class="lb-cap"></div></div>';
     lb.onclick=()=>{lb.classList.remove('on');};
     document.body.appendChild(lb);}
   lb.querySelector('img').src=img.src;lb.querySelector('.lb-cap').textContent=img.alt||'';
@@ -1255,8 +1257,9 @@ function afterQuestionsChanged(){
 let mgState='START',mgScore=0,mgTimeLeft=120,mgTimerInt=null,mgInited=false;
 const mgArcher={x:100,y:270};let MG_W=960,MG_H=540;
 const MG_AIM_MAX=Math.PI/3;function mgClampAim(a){return Math.max(-MG_AIM_MAX,Math.min(MG_AIM_MAX,a));}
+function mgDragAim(){if(!mgDragStart||!mgDragCur)return null;const dx=mgDragStart.x-mgDragCur.x,dy=mgDragStart.y-mgDragCur.y;const power=Math.min(Math.hypot(dx,dy),150);if(power<=15)return null;return{a:mgClampAim(Math.atan2(dy,dx)),power};}
 function mgTargetBand(){return Math.min(200,Math.max(120,MG_H*0.28));}
-function mgFitCanvas(){const c=$('archeryCanvas'),st=$('gameStage');if(!c||!st)return;const w=st.clientWidth||960,h=st.clientHeight||540;MG_W=960;MG_H=Math.max(540,Math.min(760,Math.round(960*h/Math.max(w,1))));c.width=MG_W;c.height=MG_H;mgArcher.y=Math.round(MG_H/2);if(mgState!=='PLAYING')drawArcheryGame();}let mgWeapon='single';let mgArrows=[],mgTargets=[],mgSpawnTimer=0,mgDragging=false,mgDragCur=null,mgHolding=false,mgLastShot=-9999,mgAim=-0.05,mgHoldStartY=0;
+function mgFitCanvas(){const c=$('archeryCanvas'),st=$('gameStage');if(!c||!st)return;MG_W=960;MG_H=540;c.width=MG_W;c.height=MG_H;mgArcher.y=270;if(mgState!=='PLAYING')drawArcheryGame();}let mgWeapon='single';let mgArrows=[],mgTargets=[],mgSpawnTimer=0,mgDragging=false,mgDragCur=null,mgDragStart=null,mgHolding=false,mgLastShot=-9999,mgAim=-0.05,mgHoldStartY=0;
 const mgTargetTypes=[
  {name:'香蕉',score:1,color:'#eab308',radius:32,icon:'🍌',speedFactor:1.1},
  {name:'西瓜',score:2,color:'#ef4444',radius:40,icon:'🍉',speedFactor:1.0},
@@ -1339,7 +1342,7 @@ function updateMgRank(){const [name,weapons]=mgRank();if(!weapons.includes(mgWea
  mgDrawPixelAvatar($('mg-avatar-start'),mgRankLevel,false);
  mgDrawPixelAvatar($('mg-avatar-over'),mgRankLevel,mgLastLevelUp);
  const btns=['single','double','spear','pistol','rifle'].map(w=>{const un=weapons.includes(w);const needRank=MG_RANKS.find(r=>r.weapons.includes(w));
-  return '<button type="button" '+(un?'onclick="mgSelectWeapon(\''+w+'\')"':'disabled aria-disabled="true" title="升級到'+needRank.name+'解鎖"')+' style="display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.35rem .1rem;font-size:.78rem;border-radius:.8rem;border:2px solid '+(w===mgWeapon?'#f97316':'#cbd5e1')+';background:'+(w===mgWeapon?'#f97316':un?'#fff':'#1e293b')+';color:'+(w===mgWeapon?'#fff':un?'#0369a1':'#64748b')+';font-weight:700;cursor:'+(un?'pointer':'not-allowed')+';opacity:'+(un?'1':'.65')+'">'+MG_WICON[w]+'<span>'+(un?MG_WNAME[w]:'🔒'+MG_WNAME[w])+'</span>'+(un?'':'<span style="font-size:.55rem;font-weight:400;line-height:1.2">'+needRank.name+'解鎖</span>')+'</button>';}).join('');
+  return '<button type="button" '+(un?'onclick="mgSelectWeapon(\''+w+'\')"':'disabled aria-disabled="true" title="升級到'+needRank.name+'解鎖"')+' style="display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.35rem .1rem;font-size:.78rem;border-radius:.8rem;border:2px solid '+(w===mgWeapon?'#f97316':'#cbd5e1')+';background:'+(w===mgWeapon?'#f97316':un?'#fff':'#1e293b')+';color:'+(w===mgWeapon?'#fff':un?'#0369a1':'#64748b')+';font-weight:700;cursor:'+(un?'pointer':'not-allowed')+';opacity:'+(un?'1':'.65')+'">'+MG_WICON[w]+'<span>'+(un?MG_WNAME[w]:'🔒'+MG_WNAME[w])+'</span>'+(un?'':'<span style="font-size:.68rem;font-weight:400;line-height:1.25">'+needRank.name+'解鎖</span>')+'</button>';}).join('');
  const wbox=$('mg-weapons-start');if(wbox)wbox.innerHTML=btns;}
 function mgFireHold(){const now=performance.now();
  const cfg={spear:{rate:180,count:1,spread:0,speed:17},pistol:{rate:340,count:3,spread:0.13,speed:26},rifle:{rate:430,count:6,spread:0.075,speed:30}}[mgWeapon];
@@ -1353,20 +1356,19 @@ function initGame(){updateMgRank();mgFitCanvas();
  const canvas=$('archeryCanvas');
  const pos=e=>{const r=canvas.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
   return{x:(t.clientX-r.left)*MG_W/r.width,y:(t.clientY-r.top)*MG_H/r.height};};
- const down=e=>{if(mgState!=='PLAYING')return;e.preventDefault();mgDragCur=pos(e);
+ const down=e=>{if(mgState!=='PLAYING')return;e.preventDefault();mgDragCur=pos(e);mgDragStart=mgDragCur;
   if(['spear','pistol','rifle'].includes(mgWeapon)){mgHolding=true;mgLastShot=-9999;mgHoldStartY=mgDragCur.y;mgAim=-0.05;mgFireHold();}
   else mgDragging=true;};
  const move=e=>{if(mgDragging||mgHolding){e.preventDefault();mgDragCur=pos(e);if(mgHolding)mgAim=mgClampAim(-0.05+(mgDragCur.y-mgHoldStartY)/260);}};
  const up=e=>{mgHolding=false;if(!mgDragging)return;mgDragging=false;
-  const dx=mgArcher.x-mgDragCur.x,dy=mgArcher.y-mgDragCur.y;
-  const power=Math.min(Math.hypot(dx,dy),150);
-  if(power>15&&mgState==='PLAYING'){const a=mgClampAim(Math.atan2(dy,dx));
+  const aimInfo=mgDragAim();
+  if(aimInfo&&mgState==='PLAYING'){const a=aimInfo.a,power=aimInfo.power;
    const shots=mgWeapon==='double'?[-0.06,0.06]:[0];shots.forEach(off=>{const sa=mgClampAim(a+off);mgArrows.push({x:mgArcher.x,y:mgArcher.y,vx:Math.cos(sa)*power*0.12,vy:Math.sin(sa)*power*0.12,kind:mgWeapon});});}};
  canvas.addEventListener('mousedown',down);canvas.addEventListener('mousemove',move);
  window.addEventListener('mouseup',up);
  canvas.addEventListener('touchstart',down,{passive:false});
  canvas.addEventListener('touchmove',move,{passive:false});
- canvas.addEventListener('touchend',up);
+ canvas.addEventListener('touchend',up);canvas.addEventListener('touchcancel',()=>{mgDragging=false;mgHolding=false;});window.addEventListener('blur',()=>{mgDragging=false;mgHolding=false;});
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('panel-game').classList.contains('active'))exitMiniGame();});
 }
@@ -1375,7 +1377,7 @@ function startArcheryGame(){
  $('mg-score').textContent='0';$('mg-timer').textContent='02:00';
  $('mg-screen-start').style.display='none';$('mg-screen-gameover').style.display='none';$('panel-game').classList.add('mg-playing');requestAnimationFrame(mgFitCanvas);
  mgState='PLAYING';enterGameFullscreen();clearInterval(mgTimerInt);
- mgTimerInt=setInterval(()=>{mgTimeLeft--;
+ mgTimerInt=setInterval(()=>{const hw=$('mg-howto');if(hw&&hw.open)return;mgTimeLeft--;
   $('mg-timer').textContent=String(Math.floor(Math.max(mgTimeLeft,0)/60)).padStart(2,'0')+':'+String(Math.max(mgTimeLeft,0)%60).padStart(2,'0');
   if(mgTimeLeft<=0){clearInterval(mgTimerInt);endArcheryGame();}},1000);
  requestAnimationFrame(archeryGameLoop);
@@ -1427,6 +1429,7 @@ function mgSpawnTarget(){
 }
 function archeryGameLoop(){
  if(mgState!=='PLAYING')return;
+ const hw=$('mg-howto');if(hw&&hw.open){drawArcheryGame();requestAnimationFrame(archeryGameLoop);return;}
  mgSpawnTimer++;if(mgHolding)mgFireHold();
  if(mgSpawnTimer>=Math.max(70,110-Math.floor(mgScore*0.3))){mgSpawnTarget();mgSpawnTimer=0;}
  mgTargets.forEach(t=>{t.x+=t.vx;t.y+=t.vy;const lo=MG_H/2-mgTargetBand()-20,hi=MG_H/2+mgTargetBand()+20;if(t.y<lo||t.y>hi)t.vy*=-1;t.y=Math.max(lo,Math.min(hi,t.y));});
@@ -1445,9 +1448,8 @@ function drawArcher(ctx){
  const x=mgArcher.x,y=mgArcher.y;
  let aim=-0.04,pull=8;
  if(['spear','pistol','rifle'].includes(mgWeapon))aim=mgAim;
- if((mgWeapon==='single'||mgWeapon==='double')&&mgDragging&&mgDragCur){const dx=x-mgDragCur.x,dy=y-mgDragCur.y;
-  const power=Math.min(Math.hypot(dx,dy),150);
-  if(power>15){aim=mgClampAim(Math.atan2(dy,dx));pull=8+power*0.22;}}
+ if((mgWeapon==='single'||mgWeapon==='double')&&mgDragging){const ai=mgDragAim();
+  if(ai){aim=ai.a;pull=8+ai.power*0.22;}}
  const ux=Math.cos(aim),uy=Math.sin(aim),px=-uy,py=ux;
  const grip={x:x+42*ux-6*px,y:y-14+42*uy-6*py};
  const tipA={x:grip.x+58*px+14*ux,y:grip.y+58*py+14*uy};
@@ -1524,10 +1526,9 @@ function drawArcheryGame(){
  const grd=ctx.createLinearGradient(0,0,0,MG_H);grd.addColorStop(0,'#7dd3fc');grd.addColorStop(.6,'#fef3c7');grd.addColorStop(1,'#064e3b');ctx.fillStyle=grd;ctx.fillRect(0,0,MG_W,MG_H);ctx.fillStyle='#064e3b';ctx.beginPath();ctx.moveTo(0,MG_H);ctx.lineTo(0,MG_H-120);
  ctx.quadraticCurveTo(MG_W/3,MG_H-200,MG_W,MG_H-100);ctx.lineTo(MG_W,MG_H);ctx.closePath();ctx.fill();
  drawArcher(ctx);
- if((mgWeapon==='single'||mgWeapon==='double')&&mgDragging&&mgDragCur){
-  const dx=mgArcher.x-mgDragCur.x,dy=mgArcher.y-mgDragCur.y;
-  const power=Math.min(Math.hypot(dx,dy),150);
-  if(power>15){const a=mgClampAim(Math.atan2(dy,dx));
+ if((mgWeapon==='single'||mgWeapon==='double')&&mgDragging){
+  const ai=mgDragAim();
+  if(ai){const a=ai.a,power=ai.power;
    let x=mgArcher.x,y=mgArcher.y,vx=Math.cos(a)*power*0.12,vy=Math.sin(a)*power*0.12;
    ctx.strokeStyle='rgba(251,191,36,0.8)';ctx.lineWidth=3;ctx.setLineDash([6,6]);
    ctx.beginPath();ctx.moveTo(x,y);
@@ -1608,7 +1609,6 @@ function renderHotWords(){
     if($('catSelect'))$('catSelect').value='全部';
     practiceIdx=0;$('practiceHint').textContent='';
     renderHotWords();renderPractice();
-    const body=$('practiceBody');if(body)body.scrollIntoView({behavior:'smooth',block:'start'});
   });
   const clearBtn=$('hotWordClear');if(clearBtn)clearBtn.onclick=clearHotWord;
 }
